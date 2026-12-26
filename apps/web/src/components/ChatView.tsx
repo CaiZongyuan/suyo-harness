@@ -373,6 +373,7 @@ import {
   useThreadCheckpointSummaries,
 } from "../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
+import { ContextInspectorScope } from "./chat/ContextInspector";
 import { ChatComposer, type ChatComposerHandle } from "./chat/ChatComposer";
 import {
   buildComposerPromptHistoryEntries,
@@ -5081,7 +5082,12 @@ export default function ChatView(props: ChatViewProps) {
       checkpoints={serverProjection?.checkpoints}
       checkpointScopes={serverProjection?.checkpointScopes}
     >
-      {content}
+      <ContextInspectorScope
+        threadRef={isServerThread && !backgroundThread ? activeThreadRef : null}
+        usage={activeContextWindow}
+      >
+        {content}
+      </ContextInspectorScope>
     </FileMetadataThreadProvider>
   );
 }
