@@ -1,3 +1,4 @@
+import { homeDirectoryName } from "@suyo/product";
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
@@ -68,8 +69,8 @@ describe("DesktopEnvironment", () => {
       );
       const production = yield* makeEnvironment();
 
-      assert.equal(development.stateDir, "/Users/alice/.t3/dev");
-      assert.equal(production.stateDir, "/Users/alice/.t3/userdata");
+      assert.equal(development.stateDir, `/Users/alice/${homeDirectoryName}/dev`);
+      assert.equal(production.stateDir, `/Users/alice/${homeDirectoryName}/userdata`);
     }),
   );
 });

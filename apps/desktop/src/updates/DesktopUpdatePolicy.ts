@@ -5,6 +5,7 @@
  *
  * @module DesktopUpdatePolicy
  */
+import { product, updateFeedUrl } from "@suyo/product";
 import {
   managedUpdatesMessage,
   type ManagedPolicyDocument,
@@ -38,10 +39,19 @@ export const unmanagedUpdatePolicy: UpdatePolicy = {
 
 function resolveUpdatePolicy(document: ManagedPolicyDocument | undefined): UpdatePolicy {
   const updates = document?.limits?.updates;
-  if (document === undefined || updates === undefined) return unmanagedUpdatePolicy;
+  const feedUrl = updateFeedUrl();
+  if (!feedUrl || (updates?.feedUrl && updates.feedUrl !== feedUrl)) {
+    return {
+      mode: "off",
+      feedUrl: undefined,
+      allowNightly: false,
+      message: `${product.name} updates are disabled.`,
+    };
+  }
+  if (document === undefined || updates === undefined) return { ...unmanagedUpdatePolicy, feedUrl };
   return {
     mode: updates.mode,
-    feedUrl: updates.feedUrl,
+    feedUrl,
     allowNightly: updates.allowNightly ?? true,
     message: managedUpdatesMessage(document.organization),
   };

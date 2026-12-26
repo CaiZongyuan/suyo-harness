@@ -1,3 +1,4 @@
+import { product, updateFeedUrl } from "@suyo/product";
 import {
   managedNightlyDeniedMessage,
   managedUpdatesMessage,
@@ -5,15 +6,10 @@ import {
 } from "@t3tools/contracts/managedPolicy";
 import type { CliReleaseChannel } from "@t3tools/shared/cliRelease";
 
-/**
- * The update mirror the policy sends updates to, or `undefined` for the public releases. It wins
- * over the environment, which a user can set.
- */
+/** A product build can only install from its configured feed. Managed policy may restrict it further. */
 export function managedUpdateMirror(document: ManagedPolicyDocument | undefined) {
-  const feedUrl = document?.limits?.updates?.feedUrl;
-  return feedUrl === undefined || document === undefined
-    ? undefined
-    : { organization: document.organization, feedUrl };
+  const feedUrl = updateFeedUrl();
+  return feedUrl ? { organization: document?.organization ?? product.name, feedUrl } : undefined;
 }
 
 /**
@@ -26,6 +22,9 @@ export function managedUpdateRefusal(
   targetChannel?: CliReleaseChannel,
 ): string | undefined {
   const updates = document?.limits?.updates;
+  const feedUrl = updateFeedUrl();
+  if (!feedUrl || (updates?.feedUrl && updates.feedUrl !== feedUrl))
+    return `${product.name} updates are disabled.`;
   if (document === undefined || updates === undefined) return undefined;
   if (updates.mode === "off") return managedUpdatesMessage(document.organization);
   if (updates.allowNightly === false && targetChannel !== undefined && targetChannel !== "stable") {

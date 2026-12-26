@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -122,7 +123,7 @@ export const executableLinkPath = (
   applicationsDir: string,
   desktopEntryName: string,
   join: (...segments: ReadonlyArray<string>) => string,
-): string => join(applicationsDir, "..", desktopEntryName.replace(/\.desktop$/u, ""), "t3code");
+): string => join(applicationsDir, "..", desktopEntryName.replace(/\.desktop$/u, ""), product.slug);
 
 const shellWord = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
 
@@ -138,7 +139,7 @@ export function renderAppImageUrlHandler(input: {
 }): string {
   return [
     "#!/bin/sh",
-    "# Written by T3 Code: opens links in the AppImage without mounting it again.",
+    `# Written by ${product.slug}: opens links in the AppImage without mounting it again.`,
     `app=${shellWord(input.appImagePath)}`,
     `exe=${shellWord(input.executablePath)}`,
     `pid=${input.pid}`,

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { homeDirectoryName } from "@suyo/product";
 import * as NodeOS from "node:os";
 
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
@@ -77,7 +78,7 @@ function backendLoopbackHost(host: string | undefined): string {
 }
 
 export const DEFAULT_T3_HOME = Effect.map(Effect.service(Path.Path), (path) =>
-  path.join(NodeOS.homedir(), ".t3"),
+  path.join(NodeOS.homedir(), homeDirectoryName),
 );
 
 const MODE_ARGS = {

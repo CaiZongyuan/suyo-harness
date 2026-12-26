@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -153,7 +154,7 @@ describe("link round trips", () => {
     const path = promptLinkAppPath(link);
     expect(path).toBe("/env-1/mcp%3A1");
     const deepLink = promptLinkDeepLink(path!);
-    expect(deepLink).toBe("t3code://threads/env-1/mcp%3A1");
+    expect(deepLink).toBe(`${product.slug}://threads/env-1/mcp%3A1`);
     expect(promptLinkAppPath(deepLink)).toBe(path);
   });
 

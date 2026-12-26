@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -104,9 +105,7 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 }
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
-  return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+  return channel === "nightly" ? `${product.website}?channel=nightly` : product.website;
 }
 
 /**

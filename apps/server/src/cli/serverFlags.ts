@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import * as Schema from "effect/Schema";
 import * as Argument from "effect/cli/Argument";
 import * as Flag from "effect/cli/Flag";
@@ -25,7 +26,7 @@ const hostFlag = Flag.String("host").pipe(
 );
 export const baseDirFlag = Flag.String("base-dir").pipe(
   Flag.withDescription(
-    "Explicit T3 Code data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
+    `Explicit ${product.name} data directory. Runtime state is stored under userdata (equivalent to T3CODE_HOME).`,
   ),
   Flag.optional,
 );

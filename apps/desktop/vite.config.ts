@@ -173,6 +173,7 @@ export default defineConfig({
       entry: ["src/boot.ts", "src/compileCache.ts", "src/serverCompileCache.ts"],
       clean: false,
       deps: {
+        alwaysBundle: (id) => id === "@suyo/product",
         neverBundle: (id) => id === "./main.cjs" || id === "./compileCache.cjs",
       },
     },
