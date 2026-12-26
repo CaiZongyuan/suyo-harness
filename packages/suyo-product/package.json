@@ -1,0 +1,12 @@
+{
+  "name": "@suyo/product",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/product.ts",
+    "./visibility": "./src/visibility.ts"
+  },
+  "scripts": {
+    "test": "vp test run src/product.test.ts"
+  }
+}
