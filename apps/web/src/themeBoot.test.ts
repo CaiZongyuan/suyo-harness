@@ -1,3 +1,5 @@
+import { applyPaperSplash } from "@suyo/product/paper";
+import { readAppearanceModePreference, readThemePreference } from "./hooks/useTheme";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import indexHtml from "../index.html?raw";
@@ -5,7 +7,7 @@ import {
   CUSTOM_THEMES_STORAGE_KEY,
   getThemeColorsForMode,
   invalidateCustomThemes,
-  isKnownThemePreference,
+  SUYO_PAPER,
   resolveThemeAppearance,
   T3_CHAT_THEME,
   EMBER_THEME,
@@ -20,7 +22,7 @@ import {
 const THEME_STORAGE_KEY = "t3code:theme";
 
 const bootScript = (() => {
-  const match = indexHtml.match(/<script>([\s\S]*?)<\/script>/);
+  const match = applyPaperSplash(indexHtml).match(/<script>([\s\S]*?)<\/script>/);
   if (!match?.[1]) throw new Error("Could not find the inline boot script in index.html");
   return match[1];
 })();
@@ -107,20 +109,8 @@ function runtimeResolvedAppearance(
   });
   invalidateCustomThemes();
   try {
-    const raw = storage[THEME_STORAGE_KEY] ?? null;
-    const theme = raw !== null && isKnownThemePreference(raw) ? raw : "system";
-    const followRaw = storage[THEME_FOLLOW_SYSTEM_STORAGE_KEY] ?? null;
-    const appearanceRaw = storage[THEME_APPEARANCE_MODE_STORAGE_KEY] ?? null;
-    const appearanceMode =
-      appearanceRaw === "light" || appearanceRaw === "dark" || appearanceRaw === "system"
-        ? appearanceRaw
-        : followRaw === "true"
-          ? "system"
-          : followRaw === "false"
-            ? null
-            : theme === "system"
-              ? "system"
-              : null;
+    const theme = readThemePreference();
+    const appearanceMode = readAppearanceModePreference(theme);
     const followSystem = appearanceMode === "system";
     return resolveThemeAppearance(theme, prefersDark, followSystem, appearanceMode ?? undefined);
   } finally {
@@ -199,8 +189,22 @@ describe("index.html boot script", () => {
     expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
   });
 
+  it("uses Paper on first launch and respects a saved classic preference", () => {
+    expect(runBootScript({ storage: {}, prefersDark: false }).themeId).toBe(SUYO_PAPER.id);
+    expect(
+      runBootScript({ storage: { [THEME_STORAGE_KEY]: "system" }, prefersDark: false }).themeId,
+    ).toBeUndefined();
+  });
+
   it("keeps every built-in boot splash in sync with the real palettes", () => {
-    for (const theme of [T3_CHAT_THEME, GROVE_THEME, OCEAN_THEME, EMBER_THEME, IRIS_THEME]) {
+    for (const theme of [
+      SUYO_PAPER,
+      T3_CHAT_THEME,
+      GROVE_THEME,
+      OCEAN_THEME,
+      EMBER_THEME,
+      IRIS_THEME,
+    ]) {
       expect(theme.appearance).toBe("light");
       for (const mode of ["light", "dark"] as const) {
         const colors = getThemeColorsForMode(theme, mode);
@@ -214,11 +218,11 @@ describe("index.html boot script", () => {
         });
         expect(boot.themeId).toBe(theme.id);
         expect(boot.isDark).toBe(mode === "dark");
-        expect(boot.bootVariables["--boot-background"]).toBe(colors!.canvas);
-        expect(boot.bootVariables["--boot-foreground"]).toBe(colors!.text);
-        expect(boot.bootVariables["--boot-accent"]).toBe(colors!.accent);
-        expect(boot.backgroundColor).toBe(colors!.chrome);
-        expect(boot.metaContent).toBe(colors!.chrome);
+        expect(toCanonicalThemeColor(boot.bootVariables["--boot-background"])).toBe(colors!.canvas);
+        expect(toCanonicalThemeColor(boot.bootVariables["--boot-foreground"])).toBe(colors!.text);
+        expect(toCanonicalThemeColor(boot.bootVariables["--boot-accent"])).toBe(colors!.accent);
+        expect(toCanonicalThemeColor(boot.backgroundColor)).toBe(colors!.chrome);
+        expect(toCanonicalThemeColor(boot.metaContent)).toBe(colors!.chrome);
       }
     }
   });

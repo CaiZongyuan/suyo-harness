@@ -1,3 +1,4 @@
+import { applyPaperSplash } from "@suyo/product/paper";
 import { product } from "@suyo/product";
 import * as NodeZlib from "node:zlib";
 
@@ -395,7 +396,7 @@ function bootstrapTitlePlugin(): Plugin {
         development,
       });
       const title = formatAppDisplayName({ baseName: product.name, stageLabel });
-      return html
+      return applyPaperSplash(html)
         .replaceAll("__PRODUCT_NAME__", () => product.name)
         .replace("__PRODUCT_DESCRIPTION__", () => product.description)
         .replace("__PRODUCT_THEME__", () => product.theme.background)

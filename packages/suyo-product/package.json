@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/product.ts",
+    "./paper": "./src/paper.ts",
     "./visibility": "./src/visibility.ts"
   },
   "scripts": {
