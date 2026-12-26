@@ -1,0 +1,12 @@
+{
+  "name": "@suyo/open-artifacts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@openartifactsai/cli": "0.37.1"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
