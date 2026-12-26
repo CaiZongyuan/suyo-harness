@@ -6,7 +6,7 @@ export const features = {
   navigation: { pullRequests: true, issues: true, usage: true, wrapped: false },
   tools: { projectScripts: true, openInEditor: true, customFrontend: true, triage: false },
   hiddenSettings: [] as string[],
-  intelligenceUi: false,
+  intelligenceUi: true,
   artifacts: false,
 };
 

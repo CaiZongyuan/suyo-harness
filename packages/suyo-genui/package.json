@@ -1,0 +1,19 @@
+{
+  "name": "@suyo/genui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/Card.tsx",
+    "./protocol": "./src/protocol.ts"
+  },
+  "scripts": {
+    "test": "vp test run src"
+  },
+  "dependencies": {
+    "effect": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:"
+  }
+}

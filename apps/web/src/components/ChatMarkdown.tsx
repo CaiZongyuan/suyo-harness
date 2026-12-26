@@ -1,3 +1,5 @@
+import { features } from "@suyo/product/visibility";
+import type { Reply } from "@suyo/genui";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -272,7 +274,10 @@ import { reportMarkdownActionFailure } from "./chat/markdownActionFailure";
 
 const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 
+const SuyoCard = React.lazy(async () => ({ default: (await import("@suyo/genui")).Card }));
+
 interface ChatMarkdownProps {
+  readonly suyoReply?: Reply;
   renderInsights?: boolean;
   speechOffsets?: boolean;
   previewMarkdownFences?: boolean;
@@ -767,6 +772,7 @@ function useChatMarkdownState(
     onTaskListChange,
     isStreaming = false,
     previewMarkdownFences = false,
+    suyoReply,
     skills = EMPTY_MARKDOWN_SKILLS,
     onUseArtifactTemplate,
     onRunShellCommand,
@@ -1391,6 +1397,7 @@ function useChatMarkdownState(
     mathEnabled,
     isStreaming,
     previewMarkdownFences,
+    suyoReply,
     linkTargetPreference,
     markdownFileLinkMetaByHref,
     onTaskListChange,
@@ -2269,6 +2276,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       isStreaming,
       onRunShellCommand,
       previewMarkdownFences,
+      suyoReply,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
     const codeBlock = extractCodeBlock(children);
@@ -2299,6 +2307,22 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </Suspense>
       </RenderErrorBoundary>
     );
+    if (
+      features.intelligenceUi &&
+      language === "suyo-ui" &&
+      suyoReply &&
+      !isStreaming &&
+      isClosedCodeFence(node, text, codeBlock.code)
+    ) {
+      const fallback = <pre {...props}>{children}</pre>;
+      return (
+        <RenderErrorBoundary resetKeys={[codeBlock.code]} fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <SuyoCard code={codeBlock.code} reply={suyoReply} fallback={fallback} />
+          </Suspense>
+        </RenderErrorBoundary>
+      );
+    }
     if (language === "mermaid") {
       return (
         <MarkdownMermaidCodeBlock

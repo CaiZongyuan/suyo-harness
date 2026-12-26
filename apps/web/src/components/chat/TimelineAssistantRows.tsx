@@ -76,6 +76,10 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           >
             <ChatMarkdown
               text={messageText}
+              suyoReply={{
+                messageId: row.message.id,
+                send: ctx.canOperateThread ? ctx.onSendAppMessage : undefined,
+              }}
               // Adding offsets only at completion replaces static list HTML and clears selections.
               speechOffsets={ctx.readAloudEnabled && !emptyResponse}
               renderInsights

@@ -1,0 +1,154 @@
+.suyo-ui {
+  --tone: light-dark(#08775f, #59e3b4);
+  --rule: color-mix(in srgb, currentColor 14%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(14px, 3%, 22px);
+  margin-block: 0.7rem;
+  background: color-mix(in srgb, var(--tone) 3%, var(--background));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.suyo-ui header {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.suyo-ui figure,
+.suyo-ui fieldset,
+.suyo-ui table {
+  margin: 0;
+  min-width: 0;
+}
+.suyo-ui :is(caption, figcaption, legend, label > span) {
+  text-align: start;
+  font-weight: 550;
+  padding-bottom: 0.35rem;
+}
+.suyo-ui .suyo-grid {
+  overflow-x: auto;
+  max-height: 20rem;
+}
+.suyo-ui .suyo-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.suyo-ui .suyo-grid :is(th, td) {
+  padding: 0.45rem 0.65rem;
+  min-width: 5rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: start;
+}
+.suyo-ui .suyo-grid th {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.suyo-ui .suyo-text {
+  white-space: pre-wrap;
+}
+.suyo-ui .suyo-bar {
+  display: grid;
+  grid-template-columns: minmax(3rem, 25%) 1fr minmax(3ch, auto);
+  gap: 0.8rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  padding-block: 0.22rem;
+}
+.suyo-ui .suyo-bar div {
+  height: 10px;
+  background: var(--rule);
+  position: relative;
+  border-radius: 3px;
+}
+.suyo-ui .suyo-bar i,
+.suyo-ui .suyo-bar b {
+  position: absolute;
+  inset-block: 0;
+  background: var(--tone);
+  border-radius: 3px;
+}
+.suyo-ui .suyo-bar b {
+  width: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.suyo-ui .suyo-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.suyo-ui .suyo-fields > label {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.suyo-ui output {
+  float: inline-end;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
+}
+.suyo-ui :is(input, select) {
+  accent-color: var(--tone);
+  min-width: 0;
+}
+.suyo-ui :is(select, input[type="text"], input[type="number"]) {
+  padding: 0.5rem;
+  border: 1px solid var(--rule);
+  background: var(--background);
+  border-radius: 7px;
+  min-height: 2.4rem;
+}
+.suyo-ui input[type="range"] {
+  width: 100%;
+  min-height: 2rem;
+}
+.suyo-ui .suyo-options,
+.suyo-ui footer {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.suyo-ui .suyo-options label {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  min-height: 2.2rem;
+}
+.suyo-ui footer {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.85rem;
+  justify-content: flex-end;
+}
+.suyo-ui footer > div,
+.suyo-ui footer code {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.suyo-ui button {
+  color: var(--background);
+  background: var(--foreground);
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.suyo-ui button.suyo-secondary {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rule);
+}
+.suyo-ui button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.suyo-ui :focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 3px;
+}
