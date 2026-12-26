@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import { useGT, useMessages } from "gt-react";
 
 import { NOTIFICATION_MODE_LABELS } from "../../threadNotifications";
@@ -17,7 +18,7 @@ export function NotificationSettings() {
       {...searchableSetting("thread-notifications")}
       description={
         permissionMessage ??
-        gt`System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.`
+        gt`System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while ${{ app: product.name }} is open.`
       }
       control={
         <Select
