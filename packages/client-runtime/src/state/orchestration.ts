@@ -1,3 +1,4 @@
+import { executeConnectedEnvironmentHttpRequest } from "./environmentHttpAuth.ts";
 import { msg } from "gt-i18n";
 import { translatableMessage } from "../errors/translatable.ts";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -177,6 +178,17 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       idleTtlMs: 0,
       refreshTrigger: refreshThreadLookup,
       execute: lookUpThreads,
+    }),
+    artifactLibrary: createEnvironmentCommand(runtime, {
+      label: "environment-data:orchestration:artifact-library",
+      execute: (params: { readonly threadId: ThreadId }) =>
+        executeConnectedEnvironmentHttpRequest({
+          group: "orchestration",
+          method: "GET",
+          timeoutMs: 8000,
+          url: (urls) => urls.artifactLibrary({ params }),
+          request: ({ client, headers }) => client.artifactLibrary({ params, headers }),
+        }),
     }),
     threadTranscript: createEnvironmentCommand(runtime, {
       label: "environment-data:orchestration:thread-transcript",

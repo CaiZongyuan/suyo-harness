@@ -7,7 +7,7 @@ export const features = {
   tools: { projectScripts: true, openInEditor: true, customFrontend: true, triage: false },
   hiddenSettings: [] as string[],
   intelligenceUi: true,
-  artifacts: false,
+  artifacts: true,
 };
 
 export function productVisibility(config = features) {

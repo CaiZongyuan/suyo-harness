@@ -399,6 +399,7 @@ import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
+import { ArtifactLibraryButton } from "./chat/ArtifactLibraryButton";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
@@ -4241,6 +4242,20 @@ export default function ChatView(props: ChatViewProps) {
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
+              artifactLibrary={
+                features.artifacts &&
+                isServerThread &&
+                activeThreadRef &&
+                canOperateThread &&
+                canOperatePreview ? (
+                  <ArtifactLibraryButton
+                    key={scopedThreadKey(activeThreadRef)}
+                    threadRef={activeThreadRef}
+                    onSend={sendAppMessage}
+                    onThread={onOpenRelatedThreadStable}
+                  />
+                ) : null
+              }
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
               isServerThread={isServerThread}

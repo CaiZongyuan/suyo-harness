@@ -1,0 +1,14 @@
+{
+  "name": "@suyo/artifact-bridge",
+  "private": true,
+  "type": "module",
+  "exports": "./src/library.ts",
+  "scripts": {
+    "test": "vp test run src"
+  },
+  "dependencies": {
+    "@openartifactsai/harness-kit": "0.36.0",
+    "@t3tools/contracts": "workspace:*",
+    "effect": "catalog:"
+  }
+}

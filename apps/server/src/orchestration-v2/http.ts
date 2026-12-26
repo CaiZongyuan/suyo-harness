@@ -1,4 +1,12 @@
-import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { features } from "@suyo/product/visibility";
+import { projectLibrary } from "@suyo/artifact-bridge";
+import * as ServerConfig from "../config.ts";
+import {
+  AuthOrchestrationReadScope,
+  AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
+  AuthFilesystemReadScope,
+} from "@t3tools/contracts/auth";
 import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
 import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import { OrchestrationV2ThreadBoundedSnapshot } from "@t3tools/contracts/orchestrationV2";
@@ -213,6 +221,32 @@ export const layer = HttpApiBuilder.group(
     );
 
     return handlers
+      .handle(
+        "artifactLibrary",
+        Effect.fn("environment.orchestration.artifactLibrary")(function* (args) {
+          yield* annotateEnvironmentRequest(args.endpoint.identifier);
+          yield* requireEnvironmentScope(AuthOrchestrationReadScope);
+          yield* requireEnvironmentScope(AuthOrchestrationOperateScope);
+          yield* requireEnvironmentScope(AuthPreviewOperateScope);
+          yield* requireEnvironmentScope(AuthFilesystemReadScope);
+          if (!features.artifacts) return yield* failEnvironmentNotFound("thread_not_found");
+          const thread = yield* threadManagement
+            .getThreadShell(args.params.threadId)
+            .pipe(
+              Effect.catch((cause) =>
+                failEnvironmentInternal("orchestration_thread_snapshot_failed", cause),
+              ),
+            );
+          if (!thread || thread.deletedAt !== null)
+            return yield* failEnvironmentNotFound("thread_not_found");
+          const config = yield* ServerConfig.ServerConfig;
+          return yield* projectLibrary(
+            config.stateDir,
+            thread,
+            threadManagement.getThreadLinkMetadata,
+          );
+        }),
+      )
       .handle(
         "shellSnapshot",
         Effect.fn("environment.orchestration.shellSnapshot")(function* (args) {

@@ -131,7 +131,10 @@ const NOTICE_TEXT_EXTENSIONS = new Set([
   ".unlicense",
 ]);
 const isFirstParty = (name: string) =>
-  name.startsWith("@t3tools/") || name === "@suyo/product" || name === "@suyo/genui";
+  name.startsWith("@t3tools/") ||
+  name === "@suyo/product" ||
+  name === "@suyo/genui" ||
+  name === "@suyo/artifact-bridge";
 
 function isNoticeTextFile(fileName: string): boolean {
   return (

@@ -1176,6 +1176,9 @@ importers:
       '@muse-code/sdk':
         specifier: 1.4.6
         version: 1.4.6(patch_hash=e77dbb28105a39fad317279d9f89343903dcdd4e7048dfc6733338cdb9c234f9)(@types/node@24.12.4)
+      '@suyo/artifact-bridge':
+        specifier: workspace:*
+        version: link:../../packages/suyo-artifact-bridge
       '@suyo/product':
         specifier: workspace:*
         version: link:../../packages/suyo-product
@@ -3084,6 +3087,18 @@ importers:
       vite-plus:
         specifier: 1.9.0
         version: 1.9.0(@astrojs/compiler-rs@0.5.1)(@types/node@24.12.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@30.1.0(@noble/hashes@1.8.0))(playwright@1.64.1)(terser@5.48.0)(typescript@6.0.3)(yaml@2.9.0)
+
+  packages/suyo-artifact-bridge:
+    dependencies:
+      '@openartifactsai/harness-kit':
+        specifier: 0.36.0
+        version: 0.36.0
+      '@t3tools/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      effect:
+        specifier: 4.2.2
+        version: 4.2.2(patch_hash=e1da98d4a21fddb18e560660e7d9cfb450961e1d793f208221c610750111f453)
 
   packages/suyo-genui:
     dependencies:
@@ -6350,6 +6365,13 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@openartifactsai/harness-kit@0.36.0':
+    resolution: {integrity: sha512-ckybb2FOduTLkPzEUpHcIZgcneR0RxG5dGK4s6RwGbQSqeZUgai9wytKthTJ/9LfILeMgpqo5cGeta0GJZVlDQ==}
+    engines: {node: '>=22.18'}
+
+  '@openartifactsai/protocol@0.36.0':
+    resolution: {integrity: sha512-TcJuK0xcbQbYTt2G7Drhshrhzgq08AHMVjWgUrZUeE8jnGgzhoO5mwXnu+ompuYPkJqGC69fzL4sw3pHpTfnTg==}
 
   '@opencode-ai/sdk@1.15.13':
     resolution: {integrity: sha512-4TwojIoQ8EG6/mVBuUVYZXiFcwNmiiytEnjnvyuvSJjGwFIlw2YIBFxtSVC3FbwwbwHT63teh1RHiQUUC4U5xw==}
@@ -19591,6 +19613,12 @@ snapshots:
 
   '@noxcturnal/noxcturnal-win32-x64-msvc@0.1.14':
     optional: true
+
+  '@openartifactsai/harness-kit@0.36.0':
+    dependencies:
+      '@openartifactsai/protocol': 0.36.0
+
+  '@openartifactsai/protocol@0.36.0': {}
 
   '@opencode-ai/sdk@1.15.13(patch_hash=8baa895f1aa22188d41ec6b96e3cbce8d43af74e7e8f57ea497341df40bc1fe4)':
     dependencies:

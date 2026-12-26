@@ -747,7 +747,33 @@ const EnvironmentOrchestrationThreadHistoryErrors = [
   EnvironmentInternalError,
 ] as const;
 
+export const ArtifactLibrary = Schema.Struct({
+  available: Schema.Boolean,
+  port: Schema.NullOr(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
+  truncated: Schema.Boolean,
+  items: Schema.Array(
+    Schema.Struct({
+      id: Schema.String.check(Schema.isPattern(/^art_[a-zA-Z0-9_-]{1,96}$/)),
+      title: Schema.String,
+      kind: Schema.String,
+      threadId: ThreadId,
+      threadTitle: Schema.String,
+      updatedAt: Schema.String,
+      changed: Schema.Boolean,
+    }),
+  ),
+});
+export type ArtifactLibrary = typeof ArtifactLibrary.Type;
+
 class EnvironmentOrchestrationHttpApi extends HttpApiGroup.make("orchestration")
+  .add(
+    HttpApiEndpoint.get("artifactLibrary", "/api/suyo/threads/:threadId/artifacts", {
+      headers: OptionalBearerHeaders,
+      params: EnvironmentOrchestrationThreadSnapshotParams,
+      success: ArtifactLibrary,
+      error: EnvironmentOrchestrationThreadSnapshotErrors,
+    }).middleware(EnvironmentAuthenticatedAuth),
+  )
   .add(
     HttpApiEndpoint.get("shellSnapshot", "/api/orchestration/shell", {
       headers: OrchestrationProtocolHeaders,
