@@ -121,7 +121,11 @@ export function resolveWebIconOverrides(
   ];
 }
 
-export const DEVELOPMENT_ICON_OVERRIDES = resolveWebIconOverrides("development", "dist/client");
+// The CLI copies these again after bundling the Web output. Use the same product renditions.
+export const DEVELOPMENT_ICON_OVERRIDES = Object.values(WEB_ICON_TARGET_FILENAMES).map((name) => ({
+  sourceRelativePath: `packages/suyo-product/generated/web/${name}`,
+  targetRelativePath: `dist/client/${name}`,
+}));
 
 export const DEVELOPMENT_PUBLIC_ICON_OVERRIDES = resolveWebIconOverrides(
   "development",
