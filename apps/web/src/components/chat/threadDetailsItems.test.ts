@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  isDefaultThreadDetailsVisibility,
   moveThreadDetailsBlock,
   resolveThreadDetailsOrder,
   resolveThreadDetailsVisibility,
@@ -9,6 +10,42 @@ import {
 } from "./threadDetailsItems";
 
 describe("thread details items", () => {
+  it("keeps pins, approval-independent tools and legacy preferences across workspace switches", () => {
+    const standard = {
+      suyoDeveloperTools: false,
+      threadDetailsItems: {},
+      threadDetailsUsageEnabled: false,
+    };
+    expect(isDefaultThreadDetailsVisibility(standard)).toBe(true);
+    expect(resolveThreadDetailsVisibility(standard)).toMatchObject({
+      branch: false,
+      openIn: false,
+      scripts: false,
+      changes: false,
+      repositories: false,
+      workspace: false,
+      tasks: true,
+      environment: true,
+      context: true,
+    });
+    const pinned = {
+      ...standard,
+      threadDetailsItems: { branch: true, context: false, openIn: false },
+    };
+    expect(isDefaultThreadDetailsVisibility(pinned)).toBe(false);
+    expect(resolveThreadDetailsVisibility(pinned)).toMatchObject({
+      branch: true,
+      context: false,
+      openIn: false,
+    });
+    expect(resolveThreadDetailsVisibility({ ...pinned, suyoDeveloperTools: true })).toMatchObject({
+      branch: true,
+      context: false,
+      openIn: false,
+      scripts: true,
+    });
+  });
+
   it.each([
     {
       legacy: true,
@@ -21,11 +58,12 @@ describe("thread details items", () => {
       legacy: false,
       items: { usage: true, retired: false, gitActions: false },
       usage: true,
-      context: false,
+      context: true,
       repositories: false,
     },
   ])("resolves Usage and Context from overrides and the retired Labs flag: %o", (row) => {
     const visibility = resolveThreadDetailsVisibility({
+      suyoDeveloperTools: true,
       threadDetailsItems: row.items,
       threadDetailsUsageEnabled: row.legacy,
     });
@@ -41,7 +79,11 @@ describe("thread details items", () => {
   it.each([{}, { gitActions: false }, { gitActions: true, repositories: false }])(
     "keeps Repositories where it was when Git actions changes: %o",
     (items) => {
-      const settings = { threadDetailsItems: items, threadDetailsUsageEnabled: false };
+      const settings = {
+        suyoDeveloperTools: true,
+        threadDetailsItems: items,
+        threadDetailsUsageEnabled: false,
+      };
       const before = resolveThreadDetailsVisibility(settings);
       const gitActions = THREAD_DETAILS_ITEMS.find((item) => item.id === "gitActions")!;
       const after = resolveThreadDetailsVisibility({

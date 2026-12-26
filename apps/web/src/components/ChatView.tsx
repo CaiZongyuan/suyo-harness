@@ -2759,6 +2759,10 @@ export default function ChatView(props: ChatViewProps) {
   const worktreeRepositoryChoices = useWorktreeRepositoryChoices(activeProject, {
     revalidateOnReturn: isLocalDraftThread || canOverrideServerThreadEnvMode,
   });
+  // Keep an explicitly selected worktree visible even when the default workspace is simplified.
+  const showComposerGit =
+    features.git &&
+    (settings.suyoDeveloperTools || envMode === "worktree" || multipleModelSelections !== null);
   const workspaceModesOffered = offersWorkspaceModes({
     isScratchProject: activeProjectIsScratch,
     isGitRepo,
@@ -4664,7 +4668,11 @@ export default function ChatView(props: ChatViewProps) {
                                 terminalOpen={Boolean(terminalUiState.terminalOpen)}
                                 gitCwd={gitCwd}
                                 pullRequestProjectId={
-                                  supportsPullRequests ? (activeProject?.id ?? null) : null
+                                  showComposerGit &&
+                                  productVisibility.review &&
+                                  supportsPullRequests
+                                    ? (activeProject?.id ?? null)
+                                    : null
                                 }
                                 pullRequestRepository={
                                   supportsPullRequests ? activeProjectRepository : null
@@ -4745,8 +4753,8 @@ export default function ChatView(props: ChatViewProps) {
                                   projectId={activeThread.projectId}
                                   worktreePath={activeThread.worktreePath}
                                   isServerThread={isServerThread}
-                                  showGitControls={features.git && workspaceModesOffered}
-                                  showBranchControls={features.git && isGitRepo}
+                                  showGitControls={showComposerGit && workspaceModesOffered}
+                                  showBranchControls={showComposerGit && isGitRepo}
                                   {...(routeKind === "draft" && draftId ? { draftId } : {})}
                                   onEnvModeChange={onEnvModeChangeStable}
                                   startFromOrigin={startFromOrigin}

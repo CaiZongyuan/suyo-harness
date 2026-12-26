@@ -44,3 +44,20 @@ export function productVisibility(config = features) {
 }
 
 export const visible = productVisibility();
+
+// Per-device defaults. Explicit pins still pass through the product gates above.
+export const developerDetails: ReadonlySet<string> = new Set([
+  "workspace",
+  "openIn",
+  "scripts",
+  "branch",
+  "gitActions",
+  "repositories",
+  "changes",
+  "servers",
+]);
+export const developerSettings: ReadonlySet<string> = new Set([
+  "/settings/diffs",
+  "/settings/source-control",
+  "/settings/worktrees",
+]);

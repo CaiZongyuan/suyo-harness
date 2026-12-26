@@ -526,6 +526,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("combine matching repositories environments sidebar")],
   },
   {
+    id: "suyo-developer-tools",
+    title: msg("Show developer tools"),
+    to: "/settings/general",
+    searchTerms: [msg("workbench git editor scripts worktrees branches")],
+  },
+  {
     id: "navigation-entries",
     title: msg("Navigation entries"),
     to: "/settings/general",

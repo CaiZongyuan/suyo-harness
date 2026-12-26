@@ -25,7 +25,7 @@ export function SidebarNavigationSettings() {
   const gt = useGT();
   const m = useMessages();
   const setting = useSearchableSetting();
-  const [hidden, setHidden] = useHiddenNavigationEntries();
+  const { hidden, setHidden, changed, reset } = useHiddenNavigationEntries();
   if (!entries.length) return null;
   const visibleCount = entries.filter((entry) => !hidden.includes(entry)).length;
   return (
@@ -39,13 +39,8 @@ export function SidebarNavigationSettings() {
         </T>
       }
       resetAction={
-        visibleCount < entries.length ? (
-          <SettingResetButton
-            ariaLabel={gt`Show all navigation entries`}
-            onClick={() =>
-              setHidden((current) => current.filter((entry) => !visible.navigation[entry]))
-            }
-          />
+        changed ? (
+          <SettingResetButton ariaLabel={gt`Reset navigation entries`} onClick={reset} />
         ) : null
       }
       control={

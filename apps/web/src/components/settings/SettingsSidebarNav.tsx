@@ -1,3 +1,5 @@
+import { developerSettings } from "@suyo/product/visibility";
+import { useClientSettings } from "../../hooks/useSettings";
 import {
   lazy,
   Suspense,
@@ -159,7 +161,15 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   const [scrollActiveResult, setScrollActiveResult] = useState(true);
   const mcpIssues = useAtomValue(mcpFailuresByEnvironmentAtom);
   const searchableItems = useAvailableSettingsSearchItems();
-  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment());
+  const showDeveloperTools = useClientSettings((settings) => settings.suyoDeveloperTools);
+  const navGroups = settingsNavGroups(useHasSecretProvidersEnvironment())
+    .map((group) => ({
+      ...group,
+      paths: group.paths.filter(
+        (path) => showDeveloperTools || activePath === path || !developerSettings.has(path),
+      ),
+    }))
+    .filter((group) => group.paths.length > 0);
   const results = searchSettings(query, searchableItems, m);
   const isSearching = query.trim().length > 0;
   const hasResults = results.length > 0;

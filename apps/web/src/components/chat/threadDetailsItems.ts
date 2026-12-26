@@ -1,4 +1,4 @@
-import { visible as productVisibility } from "@suyo/product/visibility";
+import { developerDetails, visible as productVisibility } from "@suyo/product/visibility";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import { arrayMove } from "@dnd-kit/sortable";
 import { msg } from "gt-react";
@@ -29,9 +29,9 @@ const ALL_THREAD_DETAILS_ITEMS = [
     defaultVisible: true,
   },
   { id: "sideChats", label: msg("Side chats"), defaultVisible: true },
-  { id: "tasks", label: msg("Agent tasks"), defaultVisible: false },
+  { id: "tasks", label: msg("Agent tasks"), defaultVisible: true },
   { id: "usage", label: msg("Usage limits"), defaultVisible: false },
-  { id: "context", label: msg("Context window"), defaultVisible: false },
+  { id: "context", label: msg("Context window"), defaultVisible: true },
   {
     id: "machineLoad",
     label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
@@ -49,15 +49,15 @@ export type ThreadDetailsVisibility = Readonly<Record<ThreadDetailsItemId, boole
 type ThreadDetailsItem = (typeof THREAD_DETAILS_ITEMS)[number];
 type ThreadDetailsItemSettings = Pick<
   ClientSettings,
-  "threadDetailsItems" | "threadDetailsUsageEnabled"
+  "threadDetailsItems" | "threadDetailsUsageEnabled" | "suyoDeveloperTools"
 >;
 
 // Items split out of an older one start as that one was set, until changed here.
 const SPLIT_FROM = { repositories: "gitActions", workspace: "environment" } as const;
 
-// People who turned on the retired Labs toggle keep Usage and Context until they change them here.
 function defaultVisible(item: ThreadDetailsItem, settings: ThreadDetailsItemSettings) {
-  if (item.id === "usage" || item.id === "context") return settings.threadDetailsUsageEnabled;
+  if (!settings.suyoDeveloperTools && developerDetails.has(item.id)) return false;
+  if (item.id === "usage") return settings.threadDetailsUsageEnabled;
   if (item.id === "repositories" || item.id === "workspace")
     return settings.threadDetailsItems[SPLIT_FROM[item.id]] ?? true;
   return item.defaultVisible;
@@ -85,13 +85,18 @@ export function setThreadDetailsItem(
   const next = visible === defaultVisible(item, settings) ? rest : { ...rest, [item.id]: visible };
   // Changing the older item would otherwise change the split one's default with it.
   const split = Object.entries(SPLIT_FROM).find(([, from]) => from === item.id)?.[0];
-  return split !== undefined && rest[split] === undefined
+  return settings.suyoDeveloperTools && split !== undefined && rest[split] === undefined
     ? { ...next, [split]: settings.threadDetailsItems[item.id] ?? true }
     : next;
 }
 
-export function isDefaultThreadDetailsVisibility(visibility: ThreadDetailsVisibility) {
-  return THREAD_DETAILS_ITEMS.every((item) => visibility[item.id] === item.defaultVisible);
+export function isDefaultThreadDetailsVisibility(settings: ThreadDetailsItemSettings) {
+  const defaults = resolveThreadDetailsVisibility({
+    ...RESET_THREAD_DETAILS_ITEMS,
+    suyoDeveloperTools: settings.suyoDeveloperTools,
+  });
+  const current = resolveThreadDetailsVisibility(settings);
+  return THREAD_DETAILS_ITEMS.every((item) => current[item.id] === defaults[item.id]);
 }
 
 // The card's movable blocks. A block in a group shares one section with group neighbors next to it.
@@ -158,7 +163,7 @@ export function isDefaultThreadDetailsOrder(order: ReadonlyArray<ThreadDetailsBl
   return order.join() === DEFAULT_BLOCK_ORDER.join();
 }
 
-/** Also clears the retired Labs flag, so Usage and Context return to off. */
+/** Also clears the retired Labs flag, so Usage returns to off. */
 export const RESET_THREAD_DETAILS_ITEMS = {
   threadDetailsItems: {},
   threadDetailsOrder: [],
