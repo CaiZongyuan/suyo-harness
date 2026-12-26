@@ -1,3 +1,4 @@
+import { visible } from "@suyo/product/visibility";
 import {
   NAVIGATION_ENTRY_LABELS,
   OPTIONAL_NAVIGATION_ENTRIES,
@@ -18,14 +19,15 @@ const NAVIGATION_ENTRY_ICONS = {
   usage: ChartNoAxesColumnIcon,
 } as const;
 
+const entries = OPTIONAL_NAVIGATION_ENTRIES.filter((entry) => visible.navigation[entry]);
+
 export function SidebarNavigationSettings() {
   const gt = useGT();
   const m = useMessages();
   const setting = useSearchableSetting();
   const [hidden, setHidden] = useHiddenNavigationEntries();
-  const visibleCount = OPTIONAL_NAVIGATION_ENTRIES.filter(
-    (entry) => !hidden.includes(entry),
-  ).length;
+  if (!entries.length) return null;
+  const visibleCount = entries.filter((entry) => !hidden.includes(entry)).length;
   return (
     <SettingsRow
       {...setting("navigation-entries")}
@@ -37,10 +39,12 @@ export function SidebarNavigationSettings() {
         </T>
       }
       resetAction={
-        hidden.length > 0 ? (
+        visibleCount < entries.length ? (
           <SettingResetButton
             ariaLabel={gt`Show all navigation entries`}
-            onClick={() => setHidden([])}
+            onClick={() =>
+              setHidden((current) => current.filter((entry) => !visible.navigation[entry]))
+            }
           />
         ) : null
       }
@@ -52,17 +56,17 @@ export function SidebarNavigationSettings() {
                 variant="outline"
                 size="sm"
                 className="w-full justify-between sm:w-44"
-                aria-label={gt`Navigation entries: ${{ enabled: visibleCount }} of ${{ total: OPTIONAL_NAVIGATION_ENTRIES.length }} on`}
+                aria-label={gt`Navigation entries: ${{ enabled: visibleCount }} of ${{ total: entries.length }} on`}
               />
             }
           >
             <T>
-              <Var>{visibleCount}</Var> of <Var>{OPTIONAL_NAVIGATION_ENTRIES.length}</Var> on
+              <Var>{visibleCount}</Var> of <Var>{entries.length}</Var> on
             </T>
             <ChevronDownIcon aria-hidden />
           </MenuTrigger>
           <MenuPopup align="end">
-            {OPTIONAL_NAVIGATION_ENTRIES.map((entry) => {
+            {entries.map((entry) => {
               const Icon = NAVIGATION_ENTRY_ICONS[entry];
               const label = m(NAVIGATION_ENTRY_LABELS[entry]);
               return (

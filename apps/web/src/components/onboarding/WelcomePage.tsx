@@ -1,3 +1,4 @@
+import { product } from "@suyo/product";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -332,6 +333,13 @@ export function WelcomePage({
         {isElectron ? <WorkspacePageHeader electron /> : null}
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
           <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
+            <div className="mb-6 flex items-center gap-3">
+              <img src="/apple-touch-icon.png" alt="" width={44} height={44} />
+              <div>
+                <div className="text-lg font-semibold tracking-tight">{product.name}</div>
+                <p className="text-xs text-muted-foreground">{product.attribution}</p>
+              </div>
+            </div>
             <AgentsSection
               environmentId={environmentId}
               label={label}
@@ -358,7 +366,9 @@ export function WelcomePage({
                 )}
               </div>
             ) : null}
-            {projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}
+            {projectsOpen && showPhone && product.mobileUrl ? (
+              <PhoneSection environmentId={environmentId} />
+            ) : null}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               {projectsOpen ? (
                 <span />
@@ -451,12 +461,19 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
   const lockedOff = useTelemetryLockedOffMessage();
   const telemetryOff =
     managedTelemetryOffMessage(useManagedPolicy(environmentId), messages) ?? lockedOff;
+  if (!PRIVACY_POLICY_URL && telemetryOff === undefined) {
+    return (
+      <p className="mt-auto pt-12 text-2xs text-muted-foreground">
+        <T>Manage product usage data in Settings.</T>
+      </p>
+    );
+  }
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (
         <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To change the level
-          or turn it off, open Settings. For details, see the{" "}
+          <Var>{product.name}</Var> collects pseudonymous product usage data to improve the app. To
+          change the level or turn it off, open Settings. For details, see the{" "}
           <a
             className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
             href={PRIVACY_POLICY_URL}
@@ -470,18 +487,20 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
       ) : (
         <>
           {telemetryOff}{" "}
-          <T>
-            See the{" "}
-            <a
-              className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              privacy policy
-            </a>
-            .
-          </T>
+          {PRIVACY_POLICY_URL ? (
+            <T>
+              See the{" "}
+              <a
+                className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                privacy policy
+              </a>
+              .
+            </T>
+          ) : null}
         </>
       )}
     </p>
@@ -910,7 +929,7 @@ function AgentsSection({
               ) : null}
             </CollapsiblePanel>
           </Collapsible>
-          {isPrimary ? <CliPathSetup /> : null}
+          {isPrimary && product.installCliOnFirstLaunch ? <CliPathSetup /> : null}
           {terminalSession !== null ? (
             <AgentInstallTerminal
               key={`${terminalSession.environmentId}:${terminalSession.providerInstanceId}:${terminalSession.command}`}
@@ -1021,8 +1040,8 @@ function FindProjectsSection({
           </span>
           <span className="block text-xs text-muted-foreground">
             <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
+              <Var>{product.name}</Var> can read your <Var>{importSourcesLabel}</Var> session
+              history to find the folders you worked in, and their git remotes.
             </T>
           </span>
         </span>
@@ -1254,7 +1273,9 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
             <SmartphoneIcon className="size-4" />
           </RowIcon>
           <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-            <T>Use T3 Code on your phone</T>
+            <T>
+              Use <Var>{product.name}</Var> on your phone
+            </T>
           </span>
           <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
             {open ? gt`Hide` : gt`Set up`}
@@ -1280,7 +1301,7 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`T3 Code app for iPhone and Android`}
+                title={gt`${{ app: product.name }} app for iPhone and Android`}
               />
             </div>
           </div>

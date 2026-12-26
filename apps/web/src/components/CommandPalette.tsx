@@ -1,3 +1,5 @@
+import { product } from "@suyo/product";
+import { features, visible as productVisibility } from "@suyo/product/visibility";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type MessageResolver } from "../i18n/messages";
@@ -1587,20 +1589,24 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (triageEnvironmentId !== null && canTriage) {
+  if (features.tools.triage && triageEnvironmentId !== null && canTriage) {
     actionItems.push({
       kind: "action",
       value: "action:triage",
       searchTerms: ["triage", "bug", "issue", "report", "broken", "debug", "help", "support"],
       title: gt`Triage an issue`,
-      description: gt`An agent investigates a T3 Code problem and helps file an issue`,
+      description: gt`An agent investigates a ${{ app: product.name }} problem and helps file an issue`,
       icon: <BugIcon className={ITEM_ICON_CLASS} />,
       run: () => startTriage(triageEnvironmentId),
     });
   }
 
   const desktopBridge = window.desktopBridge;
-  if (desktopBridge?.chooseCustomFrontend && desktopBridge.restoreBundledFrontend) {
+  if (
+    features.tools.customFrontend &&
+    desktopBridge?.chooseCustomFrontend &&
+    desktopBridge.restoreBundledFrontend
+  ) {
     const { chooseCustomFrontend, restoreBundledFrontend } = desktopBridge;
     actionItems.push({
       kind: "submenu",
@@ -1752,6 +1758,7 @@ function OpenCommandPaletteDialog(props: {
   }
 
   if (
+    productVisibility.review &&
     activeThread !== null &&
     threadPullRequestLinkMode(activeThreadServerConfig?.environment.capabilities) !== "unsupported"
   ) {
@@ -1961,7 +1968,10 @@ function OpenCommandPaletteDialog(props: {
     run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
   });
 
-  if (environments.some((environment) => environment.serverConfig !== null)) {
+  if (
+    productVisibility.navigation.pullRequests &&
+    environments.some((environment) => environment.serverConfig !== null)
+  ) {
     actionItems.push({
       kind: "action",
       value: "action:pull-requests",
@@ -1990,6 +2000,7 @@ function OpenCommandPaletteDialog(props: {
   }
 
   if (
+    productVisibility.navigation.issues &&
     environments.some(
       (environment) => environment.serverConfig?.environment.capabilities.issues === true,
     )
@@ -2022,7 +2033,7 @@ function OpenCommandPaletteDialog(props: {
       "openclaw",
       "hermes",
     ],
-    title: gt`Use T3 Code in another app (MCP)`,
+    title: gt`Use ${{ app: product.name }} in another app (MCP)`,
     icon: <PlugIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openUseInAnotherApp(
@@ -2047,28 +2058,32 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  actionItems.push({
-    kind: "action",
-    value: "action:usage",
-    searchTerms: ["usage", "use", "tokens", "cost", "spend", "limits", "stats", "analytics"],
-    title: gt`Open usage`,
-    icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
-    shortcutCommand: "usage.open",
-    run: async () => {
-      await navigate({ to: "/usage" });
-    },
-  });
+  if (productVisibility.navigation.usage) {
+    actionItems.push({
+      kind: "action",
+      value: "action:usage",
+      searchTerms: ["usage", "use", "tokens", "cost", "spend", "limits", "stats", "analytics"],
+      title: gt`Open usage`,
+      icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "usage.open",
+      run: async () => {
+        await navigate({ to: "/usage" });
+      },
+    });
+  }
 
-  actionItems.push({
-    kind: "action",
-    value: "action:wrapped",
-    searchTerms: ["wrapped", "year", "recap", "review", "2026", "stats", "share"],
-    title: gt`Open Wrapped 2026`,
-    icon: <GiftIcon className={ITEM_ICON_CLASS} />,
-    run: async () => {
-      await navigate({ to: "/wrapped" });
-    },
-  });
+  if (productVisibility.navigation.wrapped) {
+    actionItems.push({
+      kind: "action",
+      value: "action:wrapped",
+      searchTerms: ["wrapped", "year", "recap", "review", "2026", "stats", "share"],
+      title: gt`Open Wrapped 2026`,
+      icon: <GiftIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/wrapped" });
+      },
+    });
+  }
 
   for (const direction of [1, -1] as const) {
     const title =

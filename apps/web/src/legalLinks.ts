@@ -1,1 +1,3 @@
-export const PRIVACY_POLICY_URL = "https://t3.codes/privacy-policy";
+import { product } from "@suyo/product";
+
+export const PRIVACY_POLICY_URL = product.privacyUrl;

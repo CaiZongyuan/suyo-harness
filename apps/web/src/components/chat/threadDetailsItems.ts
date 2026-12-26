@@ -1,9 +1,10 @@
+import { visible as productVisibility } from "@suyo/product/visibility";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import { arrayMove } from "@dnd-kit/sortable";
 import { msg } from "gt-react";
 
 // Ids are stored in client settings, so never rename one.
-export const THREAD_DETAILS_ITEMS = [
+const ALL_THREAD_DETAILS_ITEMS = [
   { id: "environment", label: msg("Environment"), defaultVisible: true },
   { id: "workspace", label: msg("Local checkout or worktree"), defaultVisible: true },
   { id: "openIn", label: msg("Open in editor"), defaultVisible: true },
@@ -38,6 +39,10 @@ export const THREAD_DETAILS_ITEMS = [
   },
 ] as const;
 
+export const THREAD_DETAILS_ITEMS = ALL_THREAD_DETAILS_ITEMS.filter((item) =>
+  productVisibility.detail(item.id),
+);
+
 export type ThreadDetailsItemId = (typeof THREAD_DETAILS_ITEMS)[number]["id"];
 export type ThreadDetailsVisibility = Readonly<Record<ThreadDetailsItemId, boolean>>;
 
@@ -62,9 +67,10 @@ export function resolveThreadDetailsVisibility(
   settings: ThreadDetailsItemSettings,
 ): ThreadDetailsVisibility {
   return Object.fromEntries(
-    THREAD_DETAILS_ITEMS.map((item) => [
+    ALL_THREAD_DETAILS_ITEMS.map((item) => [
       item.id,
-      settings.threadDetailsItems[item.id] ?? defaultVisible(item, settings),
+      productVisibility.detail(item.id) &&
+        (settings.threadDetailsItems[item.id] ?? defaultVisible(item, settings)),
     ]),
   ) as Record<ThreadDetailsItemId, boolean>;
 }
