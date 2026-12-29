@@ -334,7 +334,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
         }
       }}
       className={cn(
-        "flex w-60 shrink-0 flex-col border-e bg-sidebar text-sidebar-foreground max-md:w-14",
+        "flex w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:px-1 md:pt-3 max-md:w-14 max-md:border-e",
         compactSearchOpen &&
           "max-md:absolute max-md:inset-y-0 max-md:start-0 max-md:z-10 max-md:w-full",
       )}
@@ -344,7 +344,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
           <div className="flex flex-col gap-2">
             <div
               className={cn(
-                "flex h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
+                "flex h-9 items-center gap-2 rounded-(--control-radius) border border-sidebar-border bg-background px-3 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground",
                 !compactSearchOpen && "max-md:hidden",
               )}
             >
@@ -538,6 +538,12 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                             const isActive = activePath === to || activePath.startsWith(`${to}/`);
                             return (
                               <SidebarMenuItem key={to}>
+                                {isActive ? (
+                                  <span
+                                    aria-hidden
+                                    className="absolute start-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary"
+                                  />
+                                ) : null}
                                 <SidebarMenuButton
                                   data-settings-section={to}
                                   aria-current={isActive ? "page" : undefined}

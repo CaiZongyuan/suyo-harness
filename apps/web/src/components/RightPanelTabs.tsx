@@ -41,6 +41,9 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   Bot,
+  LibraryIcon,
+  ChartColumnIcon,
+  ListChecksIcon,
   CircleDotIcon,
   Smartphone,
   ChevronDown,
@@ -661,6 +664,12 @@ function surfaceTitle(
   resolve: MessageResolver = mSource,
 ): string {
   switch (surface.kind) {
+    case "artifacts":
+      return resolve(msg("Artifacts"));
+    case "progress":
+      return resolve(msg("Task progress"));
+    case "study":
+      return resolve(msg("Table analysis"));
     case "diff":
       return resolve(msg("Diff"));
     case "files":
@@ -757,6 +766,12 @@ function SurfaceIcon({
   switch (surface.kind) {
     case "preview":
       return <PreviewFavicon capturedUrl={previewCapturedUrl} url={previewUrl} />;
+    case "artifacts":
+      return <LibraryIcon className="size-3 shrink-0" />;
+    case "progress":
+      return <ListChecksIcon className="size-3 shrink-0" />;
+    case "study":
+      return <ChartColumnIcon className="size-3 shrink-0" />;
     case "diff":
       return <FileDiff className="size-3 shrink-0" />;
     case "files":
@@ -1748,7 +1763,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     >
       <div
         className={cn(
-          "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 pl-2",
+          "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 border-b border-border bg-(--toolbar-background) pl-2",
           props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
           ownsDesktopTitleBar && "drag-region",
           ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",

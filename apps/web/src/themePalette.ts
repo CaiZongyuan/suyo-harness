@@ -1,4 +1,3 @@
-import { paper } from "@suyo/product/paper";
 import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
@@ -44,6 +43,7 @@ import {
 } from "@t3tools/shared/themeFile";
 import {
   BUILT_IN_THEMES,
+  SUYO_PAPER as paperPalette,
   EMBER_THEME,
   GROVE_THEME,
   IRIS_THEME,
@@ -544,11 +544,10 @@ function applyContextChipVariables(root: HTMLElement, colors: ThemeColors): void
   }
 }
 
-export const SUYO_PAPER = parseSharedThemeFile(paper);
-export const BUILT_IN_THEME_DEFINITIONS: ReadonlyArray<ThemeDefinition> = [
-  SUYO_PAPER,
-  ...BUILT_IN_THEMES,
-];
+export const SUYO_PAPER = canonicalizeSharedThemeDefinition(paperPalette);
+export const BUILT_IN_THEME_DEFINITIONS = BUILT_IN_THEMES.map((theme) =>
+  theme.id === SUYO_PAPER.id ? SUYO_PAPER : theme,
+);
 
 export function getThemeDefinition(theme: ThemePreference): ThemeDefinition | null {
   const themeId = themeIdFromPreference(theme);

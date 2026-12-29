@@ -1,6 +1,7 @@
 import type { ProjectIconColor } from "@t3tools/contracts/project";
 import {
   BUILT_IN_THEMES,
+  SUYO_PAPER_ID,
   T3_CHAT_THEME,
   T3_CODE_LIGHT_THEME_COLORS,
   T3_CODE_DARK_THEME_COLORS,
@@ -71,7 +72,7 @@ export function resolveMobileThemeIds(preferences: {
   readonly lightThemeId?: unknown;
   readonly darkThemeId?: unknown;
 }): MobileThemeIds {
-  const legacyThemeId = normalizeMobileThemeId(preferences.themeId);
+  const legacyThemeId = normalizeMobileThemeId(preferences.themeId ?? SUYO_PAPER_ID);
   return {
     light:
       preferences.lightThemeId === undefined

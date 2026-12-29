@@ -1,5 +1,12 @@
-import { useGT } from "gt-react";
-import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { useGT, T } from "gt-react";
+import {
+  SearchIcon,
+  SquarePenIcon,
+  XIcon,
+  FolderOpenIcon,
+  LibraryIcon,
+  ListChecksIcon,
+} from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -9,6 +16,16 @@ import {
 } from "react";
 import { useStore } from "zustand";
 
+import { useThreadRouteRef } from "~/hooks/useThreadRouteTarget";
+import { useRightPanelStore } from "~/rightPanelStore";
+import {
+  AuthFilesystemReadScope,
+  AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
+} from "@t3tools/contracts/auth";
+import { useEnvironmentScope } from "~/state/session";
+import { features } from "@suyo/product/visibility";
+import { useSidebarMobile } from "../ui/sidebar";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
@@ -63,59 +80,111 @@ export function SidebarThreadHeader({
     : gt`New thread`;
 
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
-        <SidebarSearchInput
-          inputRef={searchInputRef}
-          query={searchQuery}
-          onQueryChange={onSearchQueryChange}
-          onFocus={onSearchFocus}
-          onKeyDown={onSearchKeyDown}
-          isSearching={isSearching}
-          resultKeys={searchResultKeys}
-          highlight={searchHighlight}
-        />
-        {isSearching ? (
-          <Button
-            type="button"
-            size="icon-micro"
-            variant="ghost-muted"
-            className="shrink-0"
-            aria-label={gt`Clear thread search`}
-            onClick={() => {
-              onClearSearch();
-              searchInputRef.current?.focus();
-            }}
-          >
-            <XIcon className="size-3" />
-          </Button>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center">
-        {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={gt`New thread`}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {newThreadInProjectShortcutLabel
-                    ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                    : gt`New thread in current project: Shift+click`}
-                </span>
+    <div className="isolate flex flex-col gap-2">
+      <SharedTooltipTrigger
+        label={
+          showNewThreadInProjectHint ? (
+            <span className="flex flex-col gap-0.5">
+              <span>{newThreadLabel}</span>
+              <span className="text-muted-foreground">
+                {newThreadInProjectShortcutLabel
+                  ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+                  : gt`New thread in current project: Shift+click`}
               </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
-        >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
+            </span>
+          ) : (
+            newThreadLabel
+          )
+        }
+        render={
+          <SidebarMenuButton
+            variant="outline"
+            aria-label={gt`New thread`}
+            disabled={newThreadDisabled}
+            onClick={onNewThread}
+          />
+        }
+      >
+        <SquarePenIcon />
+        <span>
+          <T>New thread</T>
+        </span>
+      </SharedTooltipTrigger>
+      <ResearchShortcuts />
+      <div className="flex items-center gap-1 border-t border-sidebar-border pt-2">
+        <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
+          <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+          <SidebarSearchInput
+            inputRef={searchInputRef}
+            query={searchQuery}
+            onQueryChange={onSearchQueryChange}
+            onFocus={onSearchFocus}
+            onKeyDown={onSearchKeyDown}
+            isSearching={isSearching}
+            resultKeys={searchResultKeys}
+            highlight={searchHighlight}
+          />
+          {isSearching ? (
+            <Button
+              type="button"
+              size="icon-micro"
+              variant="ghost-muted"
+              className="shrink-0"
+              aria-label={gt`Clear thread search`}
+              onClick={() => {
+                onClearSearch();
+                searchInputRef.current?.focus();
+              }}
+            >
+              <XIcon className="size-3" />
+            </Button>
+          ) : null}
+        </div>
+
+        {hasProjects ? projectScope : null}
       </div>
+    </div>
+  );
+}
+
+function ResearchShortcuts() {
+  const threadRef = useThreadRouteRef();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const canRead = useEnvironmentScope(threadRef?.environmentId ?? null, AuthFilesystemReadScope);
+  const canOperate = useEnvironmentScope(
+    threadRef?.environmentId ?? null,
+    AuthOrchestrationOperateScope,
+  );
+  const canPreview = useEnvironmentScope(threadRef?.environmentId ?? null, AuthPreviewOperateScope);
+  if (!threadRef) return null;
+  const open = (kind: "files" | "artifacts" | "progress") => {
+    if (isMobile) setOpenMobile(false);
+    useRightPanelStore.getState().open(threadRef, kind);
+  };
+  return (
+    <div className="flex flex-col gap-0.5">
+      {canRead && canOperate && canPreview && features.artifacts && (
+        <SidebarMenuButton onClick={() => open("artifacts")}>
+          <LibraryIcon />
+          <span>
+            <T>Artifacts</T>
+          </span>
+        </SidebarMenuButton>
+      )}
+      {canRead && (
+        <SidebarMenuButton onClick={() => open("files")}>
+          <FolderOpenIcon />
+          <span>
+            <T>Project files</T>
+          </span>
+        </SidebarMenuButton>
+      )}
+      <SidebarMenuButton onClick={() => open("progress")}>
+        <ListChecksIcon />
+        <span>
+          <T>Task progress</T>
+        </span>
+      </SidebarMenuButton>
     </div>
   );
 }

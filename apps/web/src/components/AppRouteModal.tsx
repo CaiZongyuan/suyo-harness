@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { T, useGT } from "gt-react";
-import { XIcon } from "lucide-react";
+import { ArrowLeftIcon, XIcon } from "lucide-react";
 import { useRouter } from "@tanstack/react-router";
 import {
   useEffect,
@@ -29,9 +29,11 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 export function AppRouteModal({
   label,
   actionsRef,
+  fullPage = false,
   children,
 }: {
   label: string;
+  fullPage?: boolean;
   actionsRef?: RefObject<DialogPrimitive.Root.Actions | null>;
   children: ReactNode;
 }) {
@@ -124,7 +126,11 @@ export function AppRouteModal({
           }
           // Electron hit-tests drag regions under the backdrop regardless of z-index; without
           // this, presses above the modal move the window instead of dismissing it.
-          className="fixed inset-0 z-50 flex items-center justify-center [-webkit-app-region:no-drag] sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10 lg:pt-(--app-modal-lg-top)"
+          className={
+            fullPage
+              ? "fixed inset-0 z-50 flex [-webkit-app-region:no-drag]"
+              : "fixed inset-0 z-50 flex items-center justify-center [-webkit-app-region:no-drag] sm:p-6 sm:pt-(--app-modal-sm-top) lg:p-10 lg:pt-(--app-modal-lg-top)"
+          }
           onPointerDown={(event) => {
             backdropPressRef.current = event.target === event.currentTarget;
           }}
@@ -160,12 +166,20 @@ export function AppRouteModal({
             aria-label={label}
             data-slot="dialog-popup"
             data-app-modal=""
-            className="relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe text-foreground outline-none transition-[opacity,scale] duration-150 ease-out [-webkit-app-region:no-drag] data-ending-style:scale-[0.985] data-ending-style:opacity-0 data-starting-style:scale-[0.985] data-starting-style:opacity-0 sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:shadow-2xl/40"
+            className={
+              fullPage
+                ? "relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-sidebar pt-(--app-modal-top-inset) pb-safe text-foreground outline-none [-webkit-app-region:no-drag]"
+                : "relative flex size-full min-h-0 min-w-0 flex-col overflow-hidden bg-background max-sm:pt-(--app-modal-top-inset) max-sm:pb-safe text-foreground outline-none transition-[opacity,scale] duration-150 ease-out [-webkit-app-region:no-drag] data-ending-style:scale-[0.985] data-ending-style:opacity-0 data-starting-style:scale-[0.985] data-starting-style:opacity-0 sm:max-h-[60rem] sm:max-w-[80rem] sm:rounded-2xl sm:border sm:shadow-2xl/40"
+            }
           >
             {/* The emptied strip still moves the window, as the titlebar it replaces does. */}
             <div
               aria-hidden
-              className="absolute inset-x-0 top-0 hidden h-(--app-modal-titlebar-height) [-webkit-app-region:drag] max-sm:block"
+              className={
+                fullPage
+                  ? "absolute inset-x-0 top-0 h-(--app-modal-titlebar-height) [-webkit-app-region:drag]"
+                  : "absolute inset-x-0 top-0 hidden h-(--app-modal-titlebar-height) [-webkit-app-region:drag] max-sm:block"
+              }
             />
             {children}
             <GlobalVoiceInputIndicator />
@@ -181,7 +195,7 @@ function blurFocusedWithin(container: HTMLElement | null) {
   if (focused instanceof HTMLElement && container?.contains(focused)) focused.blur();
 }
 
-export function AppRouteModalClose() {
+export function AppRouteModalClose({ back = false }: { back?: boolean }) {
   const gt = useGT();
   return (
     <SharedTooltipTrigger
@@ -198,7 +212,7 @@ export function AppRouteModalClose() {
       }
       side="bottom"
     >
-      <XIcon />
+      {back ? <ArrowLeftIcon /> : <XIcon />}
     </SharedTooltipTrigger>
   );
 }

@@ -1,4 +1,5 @@
-import { SUYO_PAPER } from "../../themePalette";
+import { AppearanceModeTiles } from "./ThemeSettings";
+import { getThemeDefinition, SUYO_PAPER } from "../../themePalette";
 import { product } from "@suyo/product";
 import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -886,28 +887,77 @@ export function GeneralSettingsPanel() {
   const lastEnabledProjectGroupingMode = useRef<SidebarProjectGroupingMode>(
     readLastEnabledProjectGroupingMode(),
   );
+  const { theme, themeHalves, appearanceMode, setAppearanceMode } = useTheme();
+  const base = getThemeDefinition(theme)?.id ?? null;
   const languageValue = SUPPORTED_LOCALES.includes(settings.language)
     ? settings.language
     : SYSTEM_LANGUAGE;
 
   return (
     <SettingsPageContainer>
-      <SettingsSection id="workbench" title={gt`Workbench`}>
+      <SettingsSection title={gt`Appearance mode`} id="workbench-appearance" variant="plain">
+        <div className="px-3 sm:px-4">
+          <AppearanceModeTiles
+            compact
+            appearanceMode={appearanceMode}
+            lightOwner={themeHalves?.light ?? base}
+            darkOwner={themeHalves?.dark ?? base}
+            setMode={(value) => {
+              if (!setAppearanceMode(value))
+                toastManager.add(
+                  stackedThreadToast({
+                    type: "error",
+                    title: gt`Couldn’t save theme selection`,
+                    description: gt`Try again.`,
+                  }),
+                );
+            }}
+          />
+        </div>
+      </SettingsSection>
+      <SettingsSection id="workbench-language" title={gt`Language`} hideTitle>
         <SettingsRow
-          {...setting("suyo-developer-tools")}
-          devicePreference
-          description={
-            <T>
-              Show Git, pull requests, project scripts and editor shortcuts on this device. Pinned
-              items stay visible.
-            </T>
+          {...setting("language")}
+          description={<T>System default follows your browser or OS language.</T>}
+          resetAction={
+            settings.language !== DEFAULT_UNIFIED_SETTINGS.language ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset language to default`}
+                onClick={() =>
+                  updateSettings({
+                    language: DEFAULT_UNIFIED_SETTINGS.language,
+                  })
+                }
+              />
+            ) : null
           }
           control={
-            <Switch
-              checked={settings.suyoDeveloperTools}
-              onCheckedChange={(checked) => updateSettings({ suyoDeveloperTools: checked })}
-              aria-label={gt`Show developer tools`}
-            />
+            <Select
+              value={languageValue}
+              onValueChange={(value) => {
+                if (value) {
+                  updateSettings({ language: value });
+                }
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Language`}>
+                <SelectValue>
+                  {languageValue === SYSTEM_LANGUAGE
+                    ? m(TIMESTAMP_FORMAT_LABELS.locale)
+                    : nativeLanguageName(languageValue)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem hideIndicator value={SYSTEM_LANGUAGE}>
+                  {m(TIMESTAMP_FORMAT_LABELS.locale)}
+                </SelectItem>
+                {SUPPORTED_LOCALES.map((locale) => (
+                  <SelectItem hideIndicator key={locale} value={locale}>
+                    {nativeLanguageName(locale)}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           }
         />
       </SettingsSection>
@@ -1259,50 +1309,6 @@ export function GeneralSettingsPanel() {
           }
         />
         <SettingsRow
-          {...setting("language")}
-          description={<T>System default follows your browser or OS language.</T>}
-          resetAction={
-            settings.language !== DEFAULT_UNIFIED_SETTINGS.language ? (
-              <SettingResetButton
-                ariaLabel={gt`Reset language to default`}
-                onClick={() =>
-                  updateSettings({
-                    language: DEFAULT_UNIFIED_SETTINGS.language,
-                  })
-                }
-              />
-            ) : null
-          }
-          control={
-            <Select
-              value={languageValue}
-              onValueChange={(value) => {
-                if (value) {
-                  updateSettings({ language: value });
-                }
-              }}
-            >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Language`}>
-                <SelectValue>
-                  {languageValue === SYSTEM_LANGUAGE
-                    ? m(TIMESTAMP_FORMAT_LABELS.locale)
-                    : nativeLanguageName(languageValue)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value={SYSTEM_LANGUAGE}>
-                  {m(TIMESTAMP_FORMAT_LABELS.locale)}
-                </SelectItem>
-                {SUPPORTED_LOCALES.map((locale) => (
-                  <SelectItem hideIndicator key={locale} value={locale}>
-                    {nativeLanguageName(locale)}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          }
-        />
-        <SettingsRow
           {...setting("time-format")}
           description={<T>System default follows your browser or OS clock preference.</T>}
           resetAction={
@@ -1345,6 +1351,25 @@ export function GeneralSettingsPanel() {
         />
       </SettingsSection>
 
+      <SettingsSection id="workbench" title={gt`Workbench`}>
+        <SettingsRow
+          {...setting("suyo-developer-tools")}
+          devicePreference
+          description={
+            <T>
+              Show Git, pull requests, project scripts and editor shortcuts on this device. Pinned
+              items stay visible.
+            </T>
+          }
+          control={
+            <Switch
+              checked={settings.suyoDeveloperTools}
+              onCheckedChange={(checked) => updateSettings({ suyoDeveloperTools: checked })}
+              aria-label={gt`Show developer tools`}
+            />
+          }
+        />
+      </SettingsSection>
       <SettingsSection id="privacy" title={gt`Privacy & telemetry`}>
         <TelemetrySettings />
       </SettingsSection>

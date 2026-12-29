@@ -18,6 +18,7 @@ import { PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
 import { SidebarProjectGroupingMode, ToolCallVisibility } from "@t3tools/contracts/settings";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import { SUYO_PAPER_ID } from "@t3tools/shared/themePalettes";
 import { MOBILE_THEME_IDS, type MobileThemeId } from "@t3tools/shared/mobileTheme";
 
 import { NAVIGATION_TAB_ORDER, type NavigationTab } from "../navigation/navigationTabs.ts";
@@ -323,8 +324,8 @@ export type Preferences = typeof Preferences.Type;
 export const DEFAULT_PREFERENCES: Preferences = {
   language: "en",
   theme: "auto",
-  lightThemeId: "t3-code",
-  darkThemeId: "t3-code",
+  lightThemeId: SUYO_PAPER_ID,
+  darkThemeId: SUYO_PAPER_ID,
   toolCallVisibility: "showAll",
   fontId: null,
   monoFontId: "system",

@@ -56,6 +56,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
+import { T3Wordmark } from "../T3Wordmark";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
@@ -249,6 +250,10 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
+      <T3Wordmark
+        aria-hidden
+        className="mb-4 size-11 rounded-(--suyo-panel-radius) border bg-card p-1.5 text-primary [@media(max-height:34rem)]:hidden"
+      />
       {hasResolvedProject && !isScratchDraft ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}
@@ -256,7 +261,7 @@ export function DraftHeroHeadline({
       ) : (
         <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
           {isScratchDraft ? (
-            <T>What should we work on?</T>
+            <T>What would you like to explore?</T>
           ) : canChooseProject ? (
             <T>
               <Var>{projectSelector}</Var> to start

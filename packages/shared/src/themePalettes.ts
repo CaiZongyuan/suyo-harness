@@ -1,4 +1,14 @@
-export const BUILT_IN_THEME_IDS = ["t3-chat", "grove", "ocean", "ember", "iris"] as const;
+import { paper } from "@suyo/product/paper";
+
+export const SUYO_PAPER_ID = "suyo-paper-builtin";
+export const BUILT_IN_THEME_IDS = [
+  SUYO_PAPER_ID,
+  "t3-chat",
+  "grove",
+  "ocean",
+  "ember",
+  "iris",
+] as const;
 
 export const MOBILE_DEFAULT_THEME_ID = "t3-code";
 
@@ -736,7 +746,17 @@ export const IRIS_THEME: ThemeDefinition = {
   sidebarArtwork: true,
 };
 
+export const SUYO_PAPER: ThemeDefinition = {
+  id: SUYO_PAPER_ID,
+  label: paper.name,
+  appearance: "light",
+  colors: { ...T3_CHAT_THEME.colors, ...paper.colors },
+  variants: { dark: { ...T3_CHAT_THEME.variants!.dark!, ...paper.variants.dark } },
+  css: paper.css,
+};
+
 export const BUILT_IN_THEMES: ReadonlyArray<ThemeDefinition> = [
+  SUYO_PAPER,
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,

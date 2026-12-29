@@ -44,20 +44,11 @@ export type DefaultStoredSidebarRowLayout = Readonly<
 };
 
 // Stored as "id" or "id:form". Spacers may repeat; every other item appears once.
-// The card as it looked before rows could be arranged, so nobody's sidebar changes until they edit
-// it. Running subagents is new; it only shows while a thread runs some.
+// Keep the machine beside its project. Only active tools and linked work need a third line.
 export const DEFAULT_STORED_SIDEBAR_ROW_LAYOUT: DefaultStoredSidebarRowLayout = {
-  top: ["projectIcon", "projectName", "spacer", "time"],
-  middle: ["title"],
-  bottom: [
-    "environment:wide",
-    "spacer",
-    "terminals",
-    "subagents",
-    "pullRequest",
-    "issues",
-    "agents",
-  ],
+  top: ["projectIcon", "projectName", "spacer", "environment:compact", "time"],
+  middle: ["title", "spacer", "agents"],
+  bottom: ["terminals", "subagents", "pullRequest", "issues"],
   hidden: ["branch:wide"],
 };
 

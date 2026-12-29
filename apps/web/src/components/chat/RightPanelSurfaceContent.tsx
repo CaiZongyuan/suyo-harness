@@ -11,7 +11,7 @@ import type {
   ThreadPullRequestLink,
 } from "@t3tools/contracts/threadPullRequest";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
@@ -78,6 +78,7 @@ interface RightPanelFileProps {
 }
 
 interface RightPanelSurfaceContentProps {
+  readonly researchPanel?: ReactNode;
   readonly surface: RightPanelSurface | null;
   /** Every open tab of this panel; a kept document leaves when its tab closes. */
   readonly surfaces: ReadonlyArray<RightPanelSurface>;
@@ -253,6 +254,10 @@ function SelectedSurface(props: RightPanelSurfaceContentProps) {
   const gt = useGT();
   if (surface === null) return null;
   switch (surface.kind) {
+    case "artifacts":
+    case "progress":
+    case "study":
+      return props.researchPanel ?? null;
     case "preview":
       return (
         <Suspense fallback={null}>

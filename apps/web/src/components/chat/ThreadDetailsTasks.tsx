@@ -20,13 +20,17 @@ const STATUS_LABEL = {
 export function ThreadDetailsTasks({
   plan,
   compact,
+  headingId = "thread-details-tasks-heading",
+  initiallyExpanded = false,
 }: {
+  readonly headingId?: string;
+  readonly initiallyExpanded?: boolean;
   readonly plan: TaskListPlan;
   readonly compact: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const done = plan.steps.filter((step) => step.status === "completed").length;
   const current =
     plan.steps.find((step) => step.status === "running") ??
@@ -46,7 +50,7 @@ export function ThreadDetailsTasks({
     const label = current?.text ?? gt`All done`;
     return (
       <ThreadDetailsSection
-        headingId="thread-details-tasks-heading"
+        headingId={headingId}
         title={gt`Tasks`}
         showHeading={false}
         data-thread-details-compact-rows
@@ -67,7 +71,7 @@ export function ThreadDetailsTasks({
 
   return (
     <ThreadDetailsSection
-      headingId="thread-details-tasks-heading"
+      headingId={headingId}
       title={gt`Tasks`}
       actions={
         <Button

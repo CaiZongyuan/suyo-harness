@@ -90,6 +90,20 @@ function readAssistantText(root: HTMLElement) {
   return { text: parts.join(""), chunks };
 }
 
+/** Snapshot offsets before the virtualized source message leaves the DOM. */
+export function captureTableText(source: HTMLElement, table: HTMLTableElement) {
+  const { text, chunks } = readAssistantText(source);
+  const offsets = new Map<Element, { start: number; end: number }>();
+  for (const { node, start, end } of chunks) {
+    const row = (isText(node) ? node.parentElement : node)?.closest("tr");
+    if (!row || row.closest("table") !== table) continue;
+    const span = offsets.get(row);
+    if (span) span.end = end;
+    else offsets.set(row, { start, end });
+  }
+  return { text, offsets };
+}
+
 function excludedAncestor(node: Node): Element | null {
   const element = node.nodeType === 1 ? (node as Element) : node.parentElement;
   return element?.closest(EXCLUDED_SELECTOR) ?? null;

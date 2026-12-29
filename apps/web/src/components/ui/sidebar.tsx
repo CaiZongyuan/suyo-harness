@@ -779,12 +779,17 @@ function SidebarInput({ className, ...props }: Omit<InputProps, "unstyled" | "va
   );
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+function SidebarInset({
+  className,
+  framed = false,
+  ...props
+}: React.ComponentProps<"main"> & { framed?: boolean }) {
   return (
     <main
       className={cn(
         "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm/5",
+        framed && "md:me-2 md:my-2 md:rounded-(--suyo-panel-radius) md:border md:border-border",
         className,
       )}
       data-slot="sidebar-inset"

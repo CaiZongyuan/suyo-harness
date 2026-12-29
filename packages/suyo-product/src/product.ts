@@ -14,7 +14,7 @@ export const product = {
   releasePackage: "",
   installCliOnFirstLaunch: false,
   serverPort: 4773,
-  theme: { background: "#102824", accent: "#59E3B4", light: "#08775F" },
+  theme: { background: "#292420", accent: "#D2AC66", light: "#82601C" },
   // A single 64-unit mark is rasterized for the OS and drawn inline in the sidebar.
   mark: "M46 13H26a13 13 0 0 0 0 26h12a3 3 0 0 1 0 6H17v9h21a12 12 0 0 0 0-24H26a4 4 0 0 1 0-8h20z",
 };

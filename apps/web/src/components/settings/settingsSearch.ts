@@ -150,41 +150,41 @@ type SettingsNavGroup = {
 /** Sidebar order. A group with a hidden heading is set apart on screen by space alone. */
 const SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
-    heading: msg("Preferences"),
-    headingHidden: true,
+    heading: msg("Workbench"),
     paths: [
       "/settings/general",
       "/settings/appearance",
-      "/settings/chat",
-      "/settings/diffs",
       "/settings/keybindings",
       "/settings/voice",
       "/settings/snap-shot",
     ],
   },
   {
-    heading: msg("Agents"),
+    heading: msg("Chat and models"),
+    paths: ["/settings/chat", "/settings/providers", "/settings/threads"],
+  },
+  { heading: msg("Projects and data"), paths: ["/settings/projects", "/settings/archived"] },
+  {
+    heading: msg("Tools and compute"),
     paths: [
-      "/settings/providers",
       "/settings/tools",
-      "/settings/threads",
-      "/settings/browser",
+      "/settings/connections",
       "/settings/devices",
       "/settings/scheduled-tasks",
+      "/settings/browser",
     ],
   },
+  { heading: msg("Access and privacy"), paths: ["/settings/access", "/settings/secrets"] },
   {
-    heading: msg("Code"),
-    paths: ["/settings/projects", "/settings/source-control", "/settings/worktrees"],
-  },
-  {
-    heading: msg("Connections"),
-    paths: ["/settings/connections", "/settings/access", "/settings/secrets"],
-  },
-  {
-    heading: msg("More"),
-    headingHidden: true,
-    paths: ["/settings/maintenance", "/settings/labs", "/settings/about", "/settings/archived"],
+    heading: msg("Advanced"),
+    paths: [
+      "/settings/diffs",
+      "/settings/source-control",
+      "/settings/worktrees",
+      "/settings/maintenance",
+      "/settings/labs",
+      "/settings/about",
+    ],
   },
 ];
 

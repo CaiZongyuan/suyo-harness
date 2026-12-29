@@ -400,7 +400,9 @@ import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
-import { ArtifactLibraryButton } from "./chat/ArtifactLibraryButton";
+import { StudyTablePanel, StudyTableScope } from "./chat/StudyTable";
+import { TaskProgressPanel } from "./chat/TaskProgressPanel";
+import { ArtifactLibraryButton, ArtifactLibraryPanel } from "./chat/ArtifactLibraryButton";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
@@ -4084,8 +4086,43 @@ export default function ChatView(props: ChatViewProps) {
     return embedded ? null : <NoActiveThreadState />;
   }
 
+  const researchPanel = () => {
+    if (!isServerThread || !activeThreadRef || !rightPanelOpen) return null;
+    const key = scopedThreadKey(activeThreadRef);
+    switch (renderedRightPanelSurface?.kind) {
+      case "artifacts":
+        return features.artifacts ? (
+          <ArtifactLibraryPanel
+            key={key}
+            cwd={activeWorkspaceRoot}
+            threadRef={activeThreadRef}
+            canOperate={canOperateThread && canOperatePreview}
+            onSend={sendAppMessageStable}
+            onThread={onOpenRelatedThreadStable}
+          />
+        ) : null;
+      case "progress":
+        return <TaskProgressPanel key={key} threadRef={activeThreadRef} />;
+      case "study":
+        return (
+          <StudyTablePanel
+            key={key}
+            onCite={(citation) => {
+              if (!citeAssistantTextStable(citation)) return;
+              if (shouldUsePlanSidebarSheet) closePreviewPanelStable();
+              else if (rightPanelMaximized)
+                useRightPanelStore.getState().setMaximized(activeThreadRef, false);
+              scheduleComposerFocusStable();
+            }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
   const rightPanelContent = activeThreadRef ? (
     <ThreadRightPanelSurfaceContent
+      researchPanel={researchPanel()}
       surface={renderedRightPanelSurface}
       surfaces={renderedRightPanelSurfaces}
       activeSurfaceId={activeRightPanelSurface?.id ?? null}
@@ -4226,7 +4263,7 @@ export default function ChatView(props: ChatViewProps) {
             ref={threadPanelPopoverAnchorRef}
             data-chat-header
             className={cn(
-              "relative bg-background [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
+              "relative border-b border-border bg-(--toolbar-background) [[data-panel-animations=true]_&]:motion-safe:transition-[padding-left] [[data-panel-animations=true]_&]:motion-safe:duration-(--panel-animation-duration) [[data-panel-animations=true]_&]:motion-safe:ease-out",
               isElectron
                 ? cn(
                     "drag-region flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center px-3 sm:px-5",
@@ -4248,16 +4285,10 @@ export default function ChatView(props: ChatViewProps) {
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
               artifactLibrary={
-                features.artifacts &&
-                isServerThread &&
-                activeThreadRef &&
-                canOperateThread &&
-                canOperatePreview ? (
+                features.artifacts && isServerThread && activeThreadRef ? (
                   <ArtifactLibraryButton
-                    key={scopedThreadKey(activeThreadRef)}
                     threadRef={activeThreadRef}
-                    onSend={sendAppMessage}
-                    onThread={onOpenRelatedThreadStable}
+                    canOperate={canOperateThread && canOperatePreview}
                   />
                 ) : null
               }
@@ -5086,7 +5117,11 @@ export default function ChatView(props: ChatViewProps) {
         threadRef={isServerThread && !backgroundThread ? activeThreadRef : null}
         usage={activeContextWindow}
       >
-        {content}
+        <StudyTableScope
+          threadRef={isServerThread && !embedded && canOperateThread ? activeThreadRef : null}
+        >
+          {content}
+        </StudyTableScope>
       </ContextInspectorScope>
     </FileMetadataThreadProvider>
   );

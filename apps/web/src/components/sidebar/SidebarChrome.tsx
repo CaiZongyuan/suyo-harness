@@ -206,11 +206,11 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-baseline gap-1 text-sm font-medium tracking-tight">
+    <span className="inline-flex min-w-0 items-center gap-2 text-base font-semibold tracking-wide">
       {features.brandMark ? (
         <T3Wordmark
           aria-hidden
-          className="size-4 self-center"
+          className="size-7 rounded-(--control-radius) border border-sidebar-border bg-background p-1"
           style={{
             color: onBackdrop
               ? "currentColor"
@@ -221,7 +221,7 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
       <span
         className={cn(
           "truncate [text-box:trim-both_cap_alphabetic] supports-[text-box:trim-both_cap_alphabetic]:py-1",
-          onBackdrop ? "text-white/70" : "text-muted-foreground",
+          onBackdrop ? "text-white" : "text-foreground",
         )}
       >
         {product.name}
@@ -319,21 +319,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
         </SidebarMenuItem>
       ) : (
         <>
-          <SidebarUtilityItem
-            icon={
-              <>
-                <SettingsIcon />
-                {hasMcpFailures ? (
-                  <span
-                    aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
-                  />
-                ) : null}
-              </>
-            }
-            label={gt`Settings`}
-            onClick={handleSettingsClick}
-          />
+          <SidebarMenuItem className="min-w-0 flex-1">
+            <SidebarMenuButton
+              variant="outline"
+              aria-label={gt`Settings`}
+              onClick={handleSettingsClick}
+            >
+              <SettingsIcon />
+              {hasMcpFailures ? (
+                <span aria-hidden className="size-2 rounded-full bg-warning" />
+              ) : null}
+              <span>
+                <T>Settings</T>
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           {visible.navigation.pullRequests &&
           pullRequestsSupported &&
           !hiddenEntries.includes("pullRequests") ? (

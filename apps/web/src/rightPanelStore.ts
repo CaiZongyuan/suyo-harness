@@ -21,6 +21,9 @@ import type { ThreadPanelPresentation } from "./rightPanelLayout";
 import type { ChatFileAttachment } from "./types";
 
 const RIGHT_PANEL_KINDS = [
+  "artifacts",
+  "progress",
+  "study",
   "diff",
   "files",
   "file",
@@ -49,6 +52,9 @@ export interface DeviceTabTarget {
 }
 
 export type RightPanelSurface =
+  | { id: "artifacts"; kind: "artifacts" }
+  | { id: "progress"; kind: "progress" }
+  | { id: "study"; kind: "study" }
   | { id: `browser:${string}`; kind: "preview"; resourceId: string }
   | { id: "browser:new"; kind: "preview"; resourceId: null }
   | { id: "device" | `device:${string}`; kind: "device"; target?: DeviceTabTarget; title?: string }
@@ -354,6 +360,12 @@ const singletonSurface = (
   >,
 ): RightPanelSurface => {
   switch (kind) {
+    case "artifacts":
+      return { id: "artifacts", kind };
+    case "progress":
+      return { id: "progress", kind };
+    case "study":
+      return { id: "study", kind };
     case "diff":
       return { id: "diff", kind };
     case "files":

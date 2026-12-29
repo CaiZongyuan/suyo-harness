@@ -13,6 +13,7 @@ import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { ScrollArea } from "../ui/scroll-area";
 import { reportMarkdownActionFailure, type TableCopyFormat } from "./markdownActionFailure";
+import { AnalyzeTableButton } from "./StudyTable";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 type TableTextFormat = Exclude<TableCopyFormat, "png" | "chat">;
@@ -82,6 +83,7 @@ export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
       </ScrollArea>
       {/* Stays within the row's px-1: the chat lane clips sideways overflow. */}
       <div className="mt-0.5 -mx-1 flex items-center justify-end select-none">
+        <AnalyzeTableButton getTable={() => containerRef.current?.querySelector("table") ?? null} />
         <Menu>
           <SharedTooltipTrigger
             render={
