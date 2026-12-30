@@ -854,6 +854,48 @@ describe("source file scroll", () => {
   );
 });
 
+describe("scientific file preview", () => {
+  it("restores selection for the same file and clears it after a revision or thread change", async () => {
+    using _settings = setup();
+    const path = "papers.cyjs";
+    const contents = JSON.stringify({ nodes: [{ data: { id: "A", name: "Review", year: 2023 } }] });
+    const search = async () => {
+      await screen.getByRole("searchbox").fill("Review");
+      await userEvent.click(screen.getByRole("button", { name: /Review/ }));
+      await expect.element(clear).toBeInTheDocument();
+    };
+    await using screen = await render(markdownPreview(false, contents, path));
+    const clear = screen.getByRole("button", { name: "Clear selection" });
+    await search();
+    await userEvent.click(screen.getByRole("button", { name: "Show source" }));
+    await expect.element(clear).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show network" }));
+    await expect.element(clear).toBeInTheDocument();
+    await screen.rerender(
+      filePreview(path, null, null, { environmentId, threadId: ThreadId.make("other") }),
+    );
+    await expect.element(clear).not.toBeInTheDocument();
+    await screen.rerender(filePreview(path));
+    await expect.element(clear).toBeInTheDocument();
+    await screen.rerender(markdownPreview(false, contents.replace("2023", "2024"), path));
+    await expect.element(clear).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/The file changed/)).toBeInTheDocument();
+    await search();
+    await expect.element(screen.getByText("2024")).toBeInTheDocument();
+    await screen.rerender(markdownPreview(false, contents.replace("2023", "2025"), path));
+    await expect.element(screen.getByText(/The file changed/)).toBeInTheDocument();
+    await expect.element(clear).not.toBeInTheDocument();
+  });
+
+  it("keeps invalid network files accessible as source", async () => {
+    using _settings = setup();
+    await using screen = await render(markdownPreview(false, "{", "invalid.cyjs"));
+    await expect.element(screen.getByText(/Invalid network/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show source" }));
+    await expect.element(screen.getByRole("button", { name: "Show network" })).toBeInTheDocument();
+  });
+});
+
 describe("rendered Markdown task saves", () => {
   it("renders the whole file of a truncated read, read-only", async () => {
     using _settings = setup();

@@ -1,3 +1,8 @@
+import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
+import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
+import { WebView } from "react-native-webview";
+import { scopedThreadKey } from "../../lib/scopedEntities";
+import { appendComposerDraftText } from "../../state/use-composer-drafts";
 import { formatFilePathForClipboard } from "@t3tools/client-runtime/media-actions";
 import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
@@ -227,9 +232,48 @@ function defaultViewMode(path: string | null): FileViewMode {
       isVideoPreviewFile(path) ||
       isAudioPreviewFile(path) ||
       filePreviewKind({ name: path }) === "epub" ||
+      scientificViewer(path) !== undefined ||
       filePreviewDelimiter({ name: path }) !== null)
     ? "preview"
     : "source";
+}
+
+function NetworkFilePreview({
+  path,
+  contents,
+  environmentId,
+  threadId,
+}: {
+  path: string;
+  contents: string;
+  environmentId: EnvironmentId;
+  threadId: ThreadId | null;
+}) {
+  const m = useMessages();
+  const gt = useGT();
+  const top = useContentTopInset();
+  const canQuote = threadId !== null;
+  const doc = useMemo(
+    () => mobileNetwork(contents, path, m, canQuote),
+    [contents, path, m, canQuote],
+  );
+  if ("error" in doc) return <EmptyState title={gt`No preview for this file`} detail={doc.error} />;
+  return (
+    <View className="flex-1" style={{ paddingTop: top }}>
+      <WebView
+        key={doc.revision}
+        source={{ html: doc.html }}
+        incognito
+        originWhitelist={["*"]}
+        onShouldStartLoadWithRequest={(event) => event.url === "about:blank"}
+        onMessage={(event) => {
+          const text = doc.quote(event.nativeEvent.data);
+          if (text && threadId)
+            appendComposerDraftText(scopedThreadKey(environmentId, threadId), "\n" + text);
+        }}
+      />
+    </View>
+  );
 }
 
 function FileContent(props: {
@@ -355,6 +399,19 @@ function FileContent(props: {
     return <FilePreviewLoading message={gt`Loading file...`} />;
   }
 
+  if (
+    props.activeMode === "preview" &&
+    !props.truncated &&
+    scientificViewer(props.relativePath)?.kind === "network"
+  )
+    return (
+      <NetworkFilePreview
+        path={props.relativePath}
+        contents={props.fileContents}
+        environmentId={props.environmentId}
+        threadId={props.threadId}
+      />
+    );
   return (
     <View className="flex-1 bg-sheet" style={{ paddingTop: reservedHeaderInset }}>
       {props.truncated ? (
@@ -731,11 +788,14 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
       isVideoFile ||
       isAudioFile ||
       isEpubFile ||
+      scientificViewer(relativePath) !== undefined ||
       filePreviewDelimiter({ name: relativePath }) !== null);
   const activeMode =
     relativePath !== null && modeOverride?.path === relativePath
       ? modeOverride.mode
-      : targetLine !== null && filePreviewDelimiter({ name: relativePath ?? "" }) !== null
+      : targetLine !== null &&
+          (scientificViewer(relativePath) !== undefined ||
+            filePreviewDelimiter({ name: relativePath ?? "" }) !== null)
         ? "source"
         : defaultViewMode(relativePath);
   const resolvedActiveMode =

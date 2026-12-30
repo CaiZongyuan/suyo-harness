@@ -1,3 +1,8 @@
+import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
+import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
+import { readComposerDraft } from "../../state/composerDrafts.ts";
+import { queueComposerDraft } from "../thread/Composer.tsx";
+import { WebView } from "../../ui/WebView.tsx";
 import { projectEntryPath } from "@t3tools/client-runtime/project-entry-path";
 import { useAtomValue } from "@effect/atom-react";
 import type { AssetResource } from "@t3tools/contracts/assets";
@@ -327,8 +332,18 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
     file && delimiter
       ? parseDelimitedPreview(file.contents, delimiter, { inputComplete: !file.truncated })
       : null;
+  const network = file && !file.truncated && scientificViewer(path)?.kind === "network";
+  const networkSource = network && rendered ? file.contents : null;
+  const networkDocument = useMemo(
+    () => (networkSource === null ? null : mobileNetwork(networkSource, path, m, true)),
+    [networkSource, path, m],
+  );
   const hasRenderedView =
-    props.kind === "markdown" || props.kind === "svg" || props.kind === "html" || table !== null;
+    network ||
+    props.kind === "markdown" ||
+    props.kind === "svg" ||
+    props.kind === "html" ||
+    table !== null;
   const showsSource = !hasRenderedView || !rendered;
   const sourceCommentLines = useMemo(
     () =>
@@ -494,6 +509,32 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
     }
     if (previewsHtml) return <HtmlFilePreview url={htmlUrl} />;
     if (file === null) return <ListMessage icon="ellipsis" title={m(msg("Loading file..."))} />;
+    if (networkDocument) {
+      const doc = networkDocument;
+      if ("error" in doc)
+        return (
+          <ListMessage
+            icon="exclamationmark.triangle"
+            title={m(msg("No preview for this file"))}
+            detail={doc.error}
+          />
+        );
+      return (
+        <WebView
+          key={doc.revision}
+          layout={{ flex: 1 }}
+          source={{ html: doc.html }}
+          allowedURLs={["about:blank"]}
+          ephemeral
+          onMessage={(id) => {
+            const text = doc.quote(id);
+            if (!text) return;
+            const draft = readComposerDraft(`${threadRef.environmentId}:${threadRef.threadId}`);
+            queueComposerDraft(threadRef, draft.text ? draft.text + "\n" + text : text, "append");
+          }}
+        />
+      );
+    }
     if (props.kind === "svg" && rendered) {
       return <SvgFilePreview svg={file.contents} />;
     }

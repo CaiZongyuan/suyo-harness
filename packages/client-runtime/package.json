@@ -225,6 +225,8 @@
     "./state/composer-dispatch": "./src/state/composerDispatch.ts",
     "./state/suyo-context": "./src/state/suyoContext.ts",
     "./state/suyo-research": "./src/state/suyoResearch.ts",
+    "./mobile-network": "./src/mobileNetwork.ts",
+    "./scientific-viewers": "./src/scientificViewers.ts",
     "./state/context-window": "./src/state/contextWindow.ts",
     "./state/thread-subagents": "./src/state/threadSubagents.ts",
     "./state/thread-undo": "./src/state/threadUndo.ts",

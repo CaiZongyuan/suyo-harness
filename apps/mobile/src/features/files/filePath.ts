@@ -1,4 +1,5 @@
 import type { FilesystemEntryMetadata } from "@t3tools/contracts/filesystem";
+import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 import {
   joinPath,
@@ -148,6 +149,7 @@ export function needsWorkspaceFileContents(input: {
     !isAudioPreviewFile(path) &&
     (input.activeMode === "source" ||
       isMarkdownPreviewFile(path) ||
+      scientificViewer(path) !== undefined ||
       filePreviewDelimiter({ name: path }) !== null)
   );
 }

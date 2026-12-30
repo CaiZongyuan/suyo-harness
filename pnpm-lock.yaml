@@ -1516,6 +1516,9 @@ importers:
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
+      cytoscape:
+        specifier: 3.35.0
+        version: 3.35.0
       diff:
         specifier: 9.0.0
         version: 9.0.0

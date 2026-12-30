@@ -22,6 +22,11 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import {
+  scientificViewer,
+  type ScientificViewerKind,
+} from "@t3tools/client-runtime/scientific-viewers";
+import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 import {
   isWorkspaceAudioPreviewPath,
@@ -226,6 +231,11 @@ interface FilePreviewPanelProps {
 const MermaidFilePreview = lazy(() =>
   import("./MermaidFilePreview").then((module) => ({ default: module.MermaidFilePreview })),
 );
+
+const NetworkViewer = lazy(() => import("./NetworkViewer"));
+const scientificPreviews = {
+  network: (props: React.ComponentProps<typeof NetworkViewer>) => <NetworkViewer {...props} />,
+} satisfies Record<ScientificViewerKind, unknown>;
 
 const FILE_EXPLORER_STORAGE_KEY = "t3code.fileExplorerOpen";
 const RENDER_BROWSER_FILE_STORAGE_KEY = "t3code.renderBrowserFile";
@@ -1557,10 +1567,12 @@ function RenderedMarkdownSurface({
 }
 
 function renderedToggleLabel(
-  mode: "markdown" | "mermaid" | "html" | "table",
+  mode: "markdown" | "mermaid" | "html" | "table" | "scientific",
   rendered: boolean,
   resolve: MessageResolver,
 ): string {
+  if (mode === "scientific")
+    return rendered ? resolve(msg("Show source")) : resolve(msg("Show network"));
   if (mode === "mermaid")
     return rendered ? resolve(msg("Show Mermaid source")) : resolve(msg("Show rendered diagram"));
   if (mode === "markdown")
@@ -1712,7 +1724,11 @@ function FilePreviewPanelContent({
   });
   // Everything preview-related keys off previewPath; a folder has no preview.
   const previewPath = isFolder ? null : relativePath;
-  const [explorerOpen, setExplorerOpen] = useState(() => !dialog && initialExplorerOpen());
+  const viewerForPath = scientificViewer(previewPath);
+  const [fileExplorerOpen, setFileExplorerOpen] = useState(() => !dialog && initialExplorerOpen());
+  // Give the graph the full panel initially, without changing the user's file tree preference.
+  const [scienceExplorerOpen, setScienceExplorerOpen] = useState(false);
+  const explorerOpen = viewerForPath ? scienceExplorerOpen : fileExplorerOpen;
   const [selectedFiles, setSelectedFiles] = useState<readonly string[]>([]);
   const [savingFiles, setSavingFiles] = useState<readonly string[] | null>(null);
   const [documentActionsSlot, setDocumentActionsSlot] = useState<HTMLElement | null>(null);
@@ -1748,6 +1764,11 @@ function FilePreviewPanelContent({
     true,
     Schema.Boolean,
   );
+  const viewer =
+    attachment === undefined && file.data && !file.data.truncated && !file.error
+      ? viewerForPath
+      : undefined;
+  const [sourcePath, setSourcePath] = useState<string | null>(null);
   const tableDelimiter =
     previewPath && attachment === undefined ? filePreviewDelimiter({ name: previewPath }) : null;
   const revealHandled =
@@ -1756,17 +1777,21 @@ function FilePreviewPanelContent({
   const markdownRenderable = isMarkdown && (file.data?.byteLength ?? 0) <= FULL_TEXT_MAX_BYTES;
   const renderMarkdown = markdownRenderable && renderMarkdownPreferred && revealHandled;
   const renderMermaid = isMermaid && renderMermaidPreferred && revealHandled;
+  const renderScience =
+    viewer !== undefined && sourcePath !== previewPath && revealHandled && !selectedFilePending;
   const renderBrowserFile = isPdf || (isHtml && renderBrowserFilePreferred && revealHandled);
   const renderTable = tableDelimiter !== null && renderTablePreferred && revealHandled;
-  const renderedMode = isMermaid
-    ? ("mermaid" as const)
-    : isMarkdown
-      ? ("markdown" as const)
-      : tableDelimiter
-        ? ("table" as const)
-        : isHtml
-          ? ("html" as const)
-          : null;
+  const renderedMode = viewer
+    ? ("scientific" as const)
+    : isMermaid
+      ? ("mermaid" as const)
+      : isMarkdown
+        ? ("markdown" as const)
+        : tableDelimiter
+          ? ("table" as const)
+          : isHtml
+            ? ("html" as const)
+            : null;
   // Document and binary file previews render their own actions, including the rendered toggle.
   const rendersDocumentPreview =
     !isMedia && !renderBrowserFile && (isDocument || file.readError?.failure === "binary_file");
@@ -1774,6 +1799,7 @@ function FilePreviewPanelContent({
     previewPath !== null &&
     attachment === undefined &&
     renderedMode !== null &&
+    !(viewer && selectedFilePending) &&
     // HTML keeps it: it swaps in the browser preview, which the document preview cannot.
     (isHtml || !rendersDocumentPreview) &&
     (!isMarkdown || markdownRenderable);
@@ -1782,6 +1808,7 @@ function FilePreviewPanelContent({
     !isMedia &&
     file.data !== null &&
     !(isMarkdown && renderMarkdown) &&
+    !renderScience &&
     !renderMermaid &&
     !(tableDelimiter && renderTable) &&
     !renderBrowserFile &&
@@ -1796,6 +1823,7 @@ function FilePreviewPanelContent({
     !isMedia &&
     !isDocument &&
     !renderBrowserFile &&
+    !renderScience &&
     !renderMermaid &&
     !(isMarkdown && renderMarkdown) &&
     !(tableDelimiter && renderTable);
@@ -1815,6 +1843,7 @@ function FilePreviewPanelContent({
     !isMedia &&
     !renderBrowserFile &&
     !isDocument &&
+    !renderScience &&
     !renderMermaid &&
     file.data?.truncated === true;
   const copyLargeText = useRef<(() => Promise<string>) | null>(null);
@@ -1871,20 +1900,24 @@ function FilePreviewPanelContent({
       row?.ownerDocument,
     );
   };
-  const rendered = isMermaid
-    ? renderMermaid
-    : isMarkdown
-      ? renderMarkdown
-      : tableDelimiter
-        ? renderTable
-        : renderBrowserFile;
-  const setRenderedPreferred = isMermaid
-    ? setRenderMermaidPreferred
-    : isMarkdown
-      ? setRenderMarkdownPreferred
-      : tableDelimiter
-        ? setRenderTablePreferred
-        : setRenderBrowserFilePreferred;
+  const rendered = viewer
+    ? renderScience
+    : isMermaid
+      ? renderMermaid
+      : isMarkdown
+        ? renderMarkdown
+        : tableDelimiter
+          ? renderTable
+          : renderBrowserFile;
+  const setRenderedPreferred = viewer
+    ? (preferred: boolean) => setSourcePath(preferred ? null : previewPath)
+    : isMermaid
+      ? setRenderMermaidPreferred
+      : isMarkdown
+        ? setRenderMarkdownPreferred
+        : tableDelimiter
+          ? setRenderTablePreferred
+          : setRenderBrowserFilePreferred;
   const canOpenInBrowser =
     canOperatePreview &&
     previewPath !== null &&
@@ -1965,7 +1998,11 @@ function FilePreviewPanelContent({
   }, [breadcrumbPath, breadcrumbTrail, canReadFiles]);
 
   const toggleExplorer = () => {
-    setExplorerOpen((current) => {
+    if (viewerForPath) {
+      setScienceExplorerOpen((current) => !current);
+      return;
+    }
+    setFileExplorerOpen((current) => {
       const next = !current;
       if (dialog) return next;
       try {
@@ -2415,7 +2452,25 @@ function FilePreviewPanelContent({
               <Spinner size="lg" />
             </div>
           ) : relativePath && file.data ? (
-            renderMermaid ? (
+            renderScience && viewer ? (
+              <RenderErrorBoundary
+                resetKeys={[positionKey, file.data.contents]}
+                fallback={
+                  <p
+                    role="alert"
+                    className="p-4 text-sm text-muted-foreground"
+                  >{gt`The file could not be rendered.`}</p>
+                }
+              >
+                <Suspense fallback={<FileSurfaceLoading />}>
+                  {scientificPreviews[viewer.kind]({
+                    viewer,
+                    contents: file.data.contents,
+                    path: relativePath,
+                  })}
+                </Suspense>
+              </RenderErrorBoundary>
+            ) : renderMermaid ? (
               <Suspense fallback={<FileSurfaceLoading />}>
                 <MermaidFilePreview text={file.data.contents} />
               </Suspense>
