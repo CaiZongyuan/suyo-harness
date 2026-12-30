@@ -1,7 +1,12 @@
 import {
-  structureDocument,
-  type StructurePosition,
-} from "@t3tools/client-runtime/structure-preview";
+  handleStructureAction,
+  structurePosition,
+  rememberStructure,
+} from "@t3tools/client-runtime/structure-actions";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { projectEnvironment } from "~/state/projects";
+import { useAtomCommand } from "~/state/use-atom-command";
+import { structureDocument } from "@t3tools/client-runtime/structure-preview";
 import { networkLabels } from "@t3tools/client-runtime/scientific-viewers";
 import { useGT, useMessages } from "gt-react";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -11,18 +16,31 @@ import { useTheme } from "~/hooks/useTheme";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { dismissChatOverlaysIn } from "../chat/dismissChatOverlaysIn";
 import { toastManager } from "../ui/toast";
-import { createPositionMemory, PreviewPositionKey } from "./previewPosition";
+import { PreviewPositionKey } from "./previewPosition";
 
-const positions = createPositionMemory<StructurePosition>();
-
-export default function StructureViewer({ contents, path }: { contents: string; path: string }) {
+export default function StructureViewer({
+  contents,
+  path,
+  environmentId,
+  cwd,
+  canSave,
+  onSaved,
+}: {
+  contents: string;
+  path: string;
+  environmentId: EnvironmentId;
+  cwd: string;
+  canSave: boolean;
+  onSaved: (path: string) => void;
+}) {
   const m = useMessages();
   const gt = useGT();
   const composer = useComposerHandleContext();
+  const write = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
   const view = useOwnerWindow();
   const frame = useRef<HTMLIFrameElement>(null);
   const scope = use(PreviewPositionKey);
-  const [previous] = useState(() => positions.get(scope));
+  const [previous] = useState(() => structurePosition(scope));
   const { resolvedTheme } = useTheme();
   const doc = structureDocument(
     path,
@@ -32,29 +50,9 @@ export default function StructureViewer({ contents, path }: { contents: string; 
     Boolean(composer),
     resolvedTheme === "dark",
     previous,
+    canSave,
   );
-  const handleMessage = useEffectEvent((event: MessageEvent) => {
-    if (!frame.current || event.source !== frame.current.contentWindow || "error" in doc) return;
-    const message = event.data;
-    if (message?.type === "suyo-structure-position") {
-      const { index, camera, sticks } = message;
-      if (!Number.isInteger(index) || index < 0 || index >= doc.count) return;
-      const position: StructurePosition = { revision: doc.revision, index };
-      if (
-        Array.isArray(camera) &&
-        camera.length === 8 &&
-        camera.every(Number.isFinite) &&
-        typeof sticks === "boolean"
-      ) {
-        position.camera = camera;
-        position.sticks = sticks;
-      }
-      positions.set(scope, position);
-      return;
-    }
-    if (message?.type !== "suyo-structure-quote" || typeof message.id !== "string") return;
-    const text = doc.quote(message.id);
-    if (!text) return;
+  function quote(text: string) {
     if (!composer?.current?.insertTextAtEnd(text, { ensureLeadingBoundary: true })) {
       toastManager.add({
         type: "error",
@@ -65,6 +63,23 @@ export default function StructureViewer({ contents, path }: { contents: string; 
     }
     dismissChatOverlaysIn(view);
     toastManager.add({ type: "success", title: m(networkLabels.added) });
+  }
+  const handleMessage = useEffectEvent((event: MessageEvent) => {
+    const source = frame.current?.contentWindow;
+    if (!source || event.source !== source || "error" in doc) return;
+    void handleStructureAction(doc, event.data, {
+      path,
+      cwd,
+      quote,
+      write: (input) => write({ environmentId, input }),
+      remember: (position) => {
+        if (frame.current?.contentWindow === source) rememberStructure(scope, position);
+      },
+      reply: (message) => source.postMessage(message, "*"),
+      open: (savedPath) => {
+        if (frame.current?.contentWindow === source) onSaved(savedPath);
+      },
+    });
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- receive explicit selection requests from this file's sandboxed document
   useEffect(() => {

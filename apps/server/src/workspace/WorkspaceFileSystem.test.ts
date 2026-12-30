@@ -546,6 +546,32 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
       }),
     );
 
+    it.effect("publishes a new file once, even for concurrent or identical create requests", () =>
+      Effect.gen(function* () {
+        const workspace = yield* WorkspaceFileSystem.WorkspaceFileSystem;
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const cwd = yield* makeTempDir;
+        const create = (contents: string) =>
+          workspace.writeFile({
+            cwd,
+            relativePath: "copies/new.mol",
+            contents,
+            ifRevisions: "absent",
+          });
+        const results = yield* Effect.all(
+          [Effect.exit(create("one")), Effect.exit(create("two"))],
+          { concurrency: "unbounded" },
+        );
+        expect(results.filter(Exit.isSuccess)).toHaveLength(1);
+        const winner = Exit.isSuccess(results[0]) ? "one" : "two";
+        expect((yield* Effect.flip(create(winner)))._tag).toBe("WorkspaceFileChangedError");
+        expect((yield* Effect.flip(create("replacement")))._tag).toBe("WorkspaceFileChangedError");
+        expect(yield* fs.readFileString(path.join(cwd, "copies/new.mol"))).toBe(winner);
+        expect(yield* fs.readDirectory(path.join(cwd, "copies"))).toEqual(["new.mol"]);
+      }),
+    );
+
     it.effect("replaces only the text that a save was made from", () =>
       Effect.gen(function* () {
         const workspaceFileSystem = yield* WorkspaceFileSystem.WorkspaceFileSystem;

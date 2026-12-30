@@ -228,6 +228,7 @@
     "./mobile-network": "./src/mobileNetwork.ts",
     "./scientific-viewers": "./src/scientificViewers.ts",
     "./structure-preview": "./src/structurePreview.ts",
+    "./structure-actions": "./src/structureActions.ts",
     "./state/context-window": "./src/state/contextWindow.ts",
     "./state/thread-subagents": "./src/state/threadSubagents.ts",
     "./state/thread-undo": "./src/state/threadUndo.ts",

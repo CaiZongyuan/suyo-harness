@@ -1,7 +1,8 @@
 import { mSource } from "gt-i18n";
 import { describe, expect, it } from "vite-plus/test";
 import { mobileNetwork } from "./mobileNetwork.ts";
-import { parseStructure, structureDocument } from "./structurePreview.ts";
+import { hasCompoundTable, parseStructure, structureDocument } from "./structurePreview.ts";
+import { handleStructureAction, moleculeCopyPath } from "./structureActions.ts";
 import {
   networkMatches,
   networkPositions,
@@ -22,6 +23,69 @@ function read(text: string) {
 }
 
 describe("scientific file previews", () => {
+  it("uses original record numbers and IDs for same-name compounds, including after a blank SMILES cell", () => {
+    const file =
+      '\uFEFFcompound_id;name;canonical_smiles;note\n001;Same;CC;"two\nlines"\n002;Missing;;skip\n003;Same;CCO;sample';
+    const doc = structureDocument("study.csv", file, mSource, "", true);
+    if ("error" in doc) throw new Error(doc.error);
+    expect(doc.count).toBe(3);
+    expect(doc.quote("0")).toContain("compound_id 001");
+    expect(doc.quote("1")).toBeNull();
+    expect(doc.quote("2", "O#3")).toContain(
+      "#3 · Same · CCO · compound_id 003 · Selected atoms (OCL) O#3",
+    );
+    expect(doc.quote("2", "O#3`[external]")).toBeNull();
+    expect(hasCompoundTable("sample.tsv", "name\tSMILES\nEthanol\tCCO")).toBe(true);
+    expect(hasCompoundTable("sample.csv", "name,value\nCCO,42")).toBe(false);
+    expect(hasCompoundTable("sample.csv", "SMILES,isomeric_smiles\nCC,CCO")).toBe(false);
+    expect(hasCompoundTable("sample.csv", 'SMILES,title\nCC,"cut off')).toBe(false);
+    expect(hasCompoundTable("sample.csv", "SMILES\n" + "CC\n".repeat(2001))).toBe(false);
+  });
+
+  it("rejects stale, out-of-scope or read-only structure messages before a workspace write", async () => {
+    expect(moleculeCopyPath("runs/set.sdf", "sample-2.mol")).toBe("runs/sample-2.mol");
+    for (const name of ["../escaped.mol", "folder/out.mol", "..\\foo.mol", "x.sdf", "NUL.mol"])
+      expect(moleculeCopyPath("runs/set.sdf", name)).toBeNull();
+    const doc = structureDocument(
+      "runs/set.smi",
+      "CCO Ethanol",
+      mSource,
+      "",
+      true,
+      false,
+      undefined,
+      true,
+    );
+    if ("error" in doc) throw new Error(doc.error);
+    const calls: string[] = [];
+    const host: Parameters<typeof handleStructureAction>[2] = {
+      path: "runs/set.smi",
+      cwd: "/repo",
+      write: async () => {
+        calls.push("write");
+        throw new Error("unexpected write");
+      },
+      open: () => calls.push("open"),
+      remember: () => calls.push("remember"),
+      quote: () => calls.push("quote"),
+      reply: () => calls.push("reply"),
+    };
+    const request = {
+      type: "suyo-structure-save",
+      index: 0,
+      revision: doc.revision,
+      fileName: "new.mol",
+      contents: "Ethanol\nOCL\n\n  0 V3000\nM  V30 BEGIN CTAB\nM  END\n",
+    };
+    await handleStructureAction(doc, { ...request, revision: "old" }, host);
+    await handleStructureAction(doc, { ...request, index: 1 }, host);
+    await handleStructureAction({ ...doc, canSave: false }, JSON.stringify(request), host);
+    expect(calls).toEqual([]);
+    await handleStructureAction(doc, { ...request, contents: "non-structure" }, host);
+    await handleStructureAction(doc, { ...request, fileName: "../new.mol" }, host);
+    expect(calls).toEqual(["reply", "reply"]);
+  });
+
   it("keeps multi-record SDF properties, including blank molfile titles, aligned", () => {
     const source =
       "\nOCL\n\ncounts\nM  END\n> <Name>\nFirst\n\n$$$$\nSecond\nOCL\n\ncounts\nM  END\n$$$$\n";

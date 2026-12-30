@@ -1,4 +1,14 @@
-import { structureDocument } from "@t3tools/client-runtime/structure-preview";
+import {
+  structureDocument,
+  hasCompoundTable,
+  structureLabels,
+} from "@t3tools/client-runtime/structure-preview";
+import {
+  handleStructureAction,
+  structurePosition,
+  rememberStructure,
+} from "@t3tools/client-runtime/structure-actions";
+import { useAtomCommand } from "../../state/use-atom-command";
 import structureScript from "@t3tools/mobile-structure-stream";
 import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
@@ -17,7 +27,7 @@ import {
   type StaticScreenProps,
 } from "@react-navigation/native";
 import { useGT, useMessages } from "gt-react-native";
-import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -204,7 +214,7 @@ function FileHeader(props: {
 
 const isProjectReadFileError = Schema.is(ProjectReadFileError);
 
-type FileViewMode = "preview" | "source";
+type FileViewMode = "preview" | "source" | "structures";
 
 function firstRouteParam(value: string | string[] | undefined): string | null {
   const first = Array.isArray(value) ? value[0] : value;
@@ -241,11 +251,17 @@ function defaultViewMode(path: string | null): FileViewMode {
 }
 
 function ScientificFilePreview({
+  cwd,
+  readOnly,
+  onSaved,
   path,
   contents,
   environmentId,
   threadId,
 }: {
+  cwd: string;
+  readOnly: boolean;
+  onSaved: (savedPath: string) => void;
   path: string;
   contents: string;
   environmentId: EnvironmentId;
@@ -255,26 +271,50 @@ function ScientificFilePreview({
   const gt = useGT();
   const top = useContentTopInset();
   const canQuote = threadId !== null;
+  const canSave =
+    useAtomValue(projectEnvironment.writeFile.permissionAtom(environmentId)) && !readOnly;
+  const write = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
+  const frame = useRef<WebView<object>>(null);
+  const scope = JSON.stringify([environmentId, threadId, cwd, path]);
+  const [previous] = useState(() => structurePosition(scope));
   const doc = useMemo(
     () =>
       scientificViewer(path)?.kind === "network"
         ? mobileNetwork(contents, path, m, canQuote)
-        : structureDocument(path, contents, m, structureScript, canQuote),
-    [contents, path, m, canQuote],
+        : structureDocument(path, contents, m, structureScript, canQuote, null, previous, canSave),
+    [contents, path, m, canQuote, previous, canSave],
   );
-  if ("error" in doc) return <EmptyState title={gt`No preview for this file`} detail={doc.error} />;
+  if ("error" in doc)
+    return <EmptyState title={gt`No preview for this file`} detail={doc.error ?? ""} />;
   return (
     <View className="flex-1" style={{ paddingTop: top }}>
-      <WebView
+      <WebView<object>
+        ref={frame}
         key={doc.revision}
         source={{ html: doc.html }}
         incognito
         originWhitelist={["*"]}
         onShouldStartLoadWithRequest={(event) => event.url === "about:blank"}
         onMessage={(event) => {
-          const text = doc.quote(event.nativeEvent.data);
-          if (text && threadId)
-            appendComposerDraftText(scopedThreadKey(environmentId, threadId), "\n" + text);
+          const source = frame.current;
+          if (!source) return;
+          void handleStructureAction(doc, event.nativeEvent.data, {
+            path,
+            cwd,
+            quote: (text) => {
+              if (threadId)
+                appendComposerDraftText(scopedThreadKey(environmentId, threadId), "\n" + text);
+            },
+            write: (input) => write({ environmentId, input }),
+            reply: (message) => {
+              // oxlint-disable-next-line unicorn/require-post-message-target-origin -- React Native's WebView accepts a JSON string.
+              if (source === frame.current) source.postMessage(JSON.stringify(message));
+            },
+            remember: (position) => rememberStructure(scope, position),
+            open: (savedPath) => {
+              if (source === frame.current) onSaved(savedPath);
+            },
+          });
         }}
       />
     </View>
@@ -282,6 +322,8 @@ function ScientificFilePreview({
 }
 
 function FileContent(props: {
+  readonly readOnly: boolean;
+  readonly onSaved: (path: string) => void;
   readonly activeMode: FileViewMode;
   readonly cwd: string;
   readonly environmentId: EnvironmentId;
@@ -404,9 +446,16 @@ function FileContent(props: {
     return <FilePreviewLoading message={gt`Loading file...`} />;
   }
 
-  if (props.activeMode === "preview" && !props.truncated && scientificViewer(props.relativePath))
+  if (
+    !props.truncated &&
+    ((props.activeMode === "preview" && scientificViewer(props.relativePath)) ||
+      props.activeMode === "structures")
+  )
     return (
       <ScientificFilePreview
+        cwd={props.cwd}
+        readOnly={props.readOnly}
+        onSaved={props.onSaved}
         path={props.relativePath}
         contents={props.fileContents}
         environmentId={props.environmentId}
@@ -805,7 +854,7 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
   const needsFileContents = needsWorkspaceFileContents({
     relativePath,
     metadataKind: metadata.data?.kind,
-    activeMode: resolvedActiveMode,
+    activeMode: resolvedActiveMode === "structures" ? "preview" : resolvedActiveMode,
   });
   const fileQuery = useEnvironmentQuery(
     canReadFiles &&
@@ -1051,6 +1100,13 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
     </>
   );
 
+  const hasStructures =
+    relativePath !== null &&
+    fileContents !== null &&
+    !fileTruncated &&
+    hasCompoundTable(relativePath, fileContents);
+  const fileMode =
+    resolvedActiveMode === "structures" && !hasStructures ? "preview" : resolvedActiveMode;
   const fileMenuActions = (() => {
     if (relativePath === null) return [];
     const canToggleMode = canPreview && !isImageFile && !isVideoFile && !isAudioFile && !isEpubFile;
@@ -1064,6 +1120,15 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
             icon: filePreviewDelimiter({ name: relativePath }) ? "tablecells" : "eye",
             inline: true,
             onPress: () => setModeOverride({ path: relativePath, mode: "preview" }),
+          } as const)
+        : null,
+      hasStructures
+        ? ({
+            id: "structures",
+            title: messages(structureLabels.structures),
+            icon: "square.grid.2x2",
+            inline: true,
+            onPress: () => setModeOverride({ path: relativePath, mode: "structures" }),
           } as const)
         : null,
       canToggleMode
@@ -1285,7 +1350,7 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
       <FileHeader
         title={basename(relativePath)}
         subtitle={headerSubtitle}
-        activeMode={resolvedActiveMode}
+        activeMode={fileMode}
         fileInspectorSupported={fileInspector.supported}
         onBack={handleBack}
         onReturnToThread={handleReturnToThread}
@@ -1293,8 +1358,10 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
       />
       <ScreenContent>
         <FileContent
+          readOnly={!fileData || fileData.readOnly === true || fileData.truncated}
+          onSaved={handleSelectFile}
           key={previewKey}
-          activeMode={resolvedActiveMode}
+          activeMode={fileMode}
           cwd={cwd}
           environmentId={environmentId}
           previewUri={previewUri}

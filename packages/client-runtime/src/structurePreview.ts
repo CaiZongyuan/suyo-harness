@@ -1,4 +1,6 @@
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
+import { filePreviewDelimiter, parseDelimitedPreview } from "@t3tools/shared/delimitedPreview";
+import { isHostPath } from "@t3tools/shared/path";
 import { fileContentRevision } from "@t3tools/shared/fileContentRevision";
 import { msg, type M } from "gt-i18n";
 import { networkLabels, quoteValue, scientificViewer } from "./scientificViewers.ts";
@@ -7,9 +9,27 @@ export const structureLabels = {
   compound: msg("Compound"),
   protein: msg("Protein structure"),
   genome: msg("Genome annotations"),
+  structures: msg("Molecular structures"),
 };
 const labels = {
   ...structureLabels,
+  edit: msg("Edit structure"),
+  copy: msg("Save MOL copy"),
+  cancel: msg("Cancel"),
+  discard: msg("Discard edits"),
+  fileName: msg("File name"),
+  saving: msg("Saving..."),
+  saved: msg("Copy saved"),
+  conflict: msg("File already exists. Choose another name."),
+  badName: msg("Enter a file name ending in .mol without a folder path."),
+  failed: msg("Could not save the copy. Your edits are still here."),
+  invalidEdit: msg("Check the edited structure before saving."),
+  selectedAtoms: msg("Selected atoms"),
+  unsaved: msg("Unsaved changes"),
+  computed: msg("Calculated properties"),
+  original: msg("Source properties"),
+  records: msg("Records"),
+  name: msg("Name"),
   formula: msg("Molecular formula"),
   mass: msg("Molar mass"),
   atoms: msg("Atoms"),
@@ -68,6 +88,7 @@ export interface StructurePosition {
   index: number;
   camera?: number[];
   sticks?: boolean;
+  draft?: { mol: string; fileName: string };
 }
 export interface StructureInput {
   data: StructureData;
@@ -75,9 +96,52 @@ export interface StructureInput {
   allowQuote: boolean;
   dark: boolean | null;
   previous: StructurePosition | null;
+  revision: string;
+  copyStem: string | null;
 }
 
 type Result = StructureData | { error: "invalid" | "limit" };
+
+// Preserve logical record positions, including rows whose SMILES cannot be displayed.
+function compoundTable(
+  path: string,
+  text: string,
+): Extract<StructureData, { kind: "compound" }> | null {
+  const delimiter = filePreviewDelimiter({ name: path });
+  if (!delimiter || text.length > 1_048_576) return null;
+  const table = parseDelimitedPreview(text, delimiter, {
+    maxRows: 2001,
+    maxColumns: 64,
+    maxCellLength: 8192,
+  });
+  const [header, ...records] = table.rows;
+  if (!header || !records.length || table.truncated) return null;
+  const names = header.map((name) => name.trim().toLowerCase().replace(/[ _-]/g, ""));
+  const columns = names.flatMap((name, index) =>
+    /^(canonical|isomeric)?smiles$/.test(name) ? [index] : [],
+  );
+  if (columns.length !== 1 || !records.some((row) => row[columns[0]!]?.trim())) return null;
+  const structure = columns[0]!;
+  const titleColumn = names.findIndex((name) =>
+    ["name", "compoundname", "title", "名称", "化合物"].includes(name),
+  );
+  const idColumn = names.findIndex((name) =>
+    ["id", "compoundid", "cid", "pubchemcid"].includes(name),
+  );
+  const rows: Compound[] = records.map((row, index) => ({
+    title: row[titleColumn]?.trim() || row[idColumn]?.trim() || `#${index + 1}`,
+    format: "smi",
+    source: row[structure]?.trim() ?? "",
+    properties: header.flatMap((key, i) =>
+      i === structure ? [] : [[key, row[i] ?? ""] as [string, string]],
+    ),
+  }));
+  return { kind: "compound", rows };
+}
+
+export function hasCompoundTable(path: string, contents: string) {
+  return compoundTable(path, contents) !== null;
+}
 
 function compounds(text: string, smiles: boolean): Result {
   const rows: Compound[] = [];
@@ -267,7 +331,7 @@ export function parseStructure(path: string, contents: string): Result {
       if (/\.(gb|gbk|genbank)$/i.test(path)) return genBank(text);
       return features(text, /\.bed$/i.test(path));
     default:
-      return { error: "invalid" };
+      return compoundTable(path, contents) ?? { error: "invalid" };
   }
 }
 
@@ -279,6 +343,7 @@ export function structureDocument(
   allowQuote: boolean,
   dark: boolean | null = null,
   saved?: StructurePosition,
+  canSave = false,
 ) {
   const data = parseStructure(path, contents);
   if ("error" in data) return { error: m(labels[data.error]) } as const;
@@ -287,7 +352,23 @@ export function structureDocument(
   ) as StructureInput["labels"];
   const revision = fileContentRevision(contents);
   const previous = saved?.revision === revision && data.rows[saved.index] ? saved : null;
-  const input: StructureInput = { data, labels: translated, allowQuote, dark, previous };
+  const copyStem =
+    canSave && data.kind === "compound" && !isHostPath(path)
+      ? path
+          .slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1)
+          .replace(/\.[^.]+$/, "")
+          .replace(/[^\p{L}\p{N}_-]/gu, "-")
+          .slice(0, 60) || "compound"
+      : null;
+  const input: StructureInput = {
+    data,
+    labels: translated,
+    allowQuote,
+    dark,
+    previous,
+    revision,
+    copyStem,
+  };
   const json = JSON.stringify(input).replaceAll("<", "\\u003c");
   // Both browser and native clients load the same locally bundled document. Only the
   // fixed script can run. Embedded files are JSON data, never source for an HTML fragment.
@@ -296,11 +377,12 @@ export function structureDocument(
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 </head><body><script id="study" type="application/json">${json}</script>
 <script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
-  function quote(id: string) {
+  function quote(id: string, atoms?: string) {
     if (!allowQuote || !/^\d+$/.test(id)) return null;
     const index = Number(id);
     const row = input.data.rows[index];
     if (!row) return null;
+    if ("source" in row && !row.source) return null;
     const fields = [
       translated[input.data.kind],
       `#${index + 1}`,
@@ -319,8 +401,26 @@ export function structureDocument(
     if ("format" in row && row.format === "smi" && row.title !== row.source)
       fields.push(quoteValue(row.source.slice(0, 160)));
     if ("serials" in row) fields.push(`${translated.atoms} ${row.serials.length}`);
+    if ("properties" in row) {
+      const identity = row.properties.find(
+        ([key, value]) => value && /^(compound[ _-]?id|id|pubchem[ _-]?cid|cid)$/i.test(key.trim()),
+      );
+      if (identity) fields.push(quoteValue(identity.join(" ").slice(0, 120)));
+      if (atoms) {
+        if (atoms.length > 5000 || !/^[A-Z][a-z]?#\d{1,3}(, [A-Z][a-z]?#\d{1,3})*$/.test(atoms))
+          return null;
+        fields.push(`${translated.selectedAtoms} (OCL) ${atoms}`);
+      }
+    }
     fields.push(`SHA-256 ${revision.split(":")[1]!.slice(0, 16)}…`);
     return `${serializeComposerFileLink(path)} \`${fields.join(" · ")}\` `;
   }
-  return { html, revision, quote, count: data.rows.length, title: translated[data.kind] } as const;
+  return {
+    html,
+    revision,
+    quote,
+    count: data.rows.length,
+    title: translated[data.kind],
+    canSave: copyStem !== null,
+  } as const;
 }

@@ -6,6 +6,7 @@ import {
   CheckIcon,
   Code2Icon,
   EyeIcon,
+  HexagonIcon,
   QuoteIcon,
   Table2Icon,
 } from "lucide-react";
@@ -27,6 +28,8 @@ import {
   type ScientificViewerKind,
 } from "@t3tools/client-runtime/scientific-viewers";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
+import { hasCompoundTable, structureLabels } from "@t3tools/client-runtime/structure-preview";
+import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 import {
   isWorkspaceAudioPreviewPath,
@@ -1725,10 +1728,20 @@ function FilePreviewPanelContent({
   // Everything preview-related keys off previewPath; a folder has no preview.
   const previewPath = isFolder ? null : relativePath;
   const viewerForPath = scientificViewer(previewPath);
+  const [compoundTablePath, setCompoundTablePath] = useState<string | null>(null);
+  const supportsCompounds =
+    previewPath !== null &&
+    attachment === undefined &&
+    !selectedFilePending &&
+    file.data !== null &&
+    !file.data.truncated &&
+    !file.error &&
+    hasCompoundTable(previewPath, file.data.contents);
+  const tableAsStructures = supportsCompounds && compoundTablePath === previewPath;
   const [fileExplorerOpen, setFileExplorerOpen] = useState(() => !dialog && initialExplorerOpen());
   // Give the graph the full panel initially, without changing the user's file tree preference.
   const [scienceExplorerOpen, setScienceExplorerOpen] = useState(false);
-  const explorerOpen = viewerForPath ? scienceExplorerOpen : fileExplorerOpen;
+  const explorerOpen = viewerForPath || tableAsStructures ? scienceExplorerOpen : fileExplorerOpen;
   const [selectedFiles, setSelectedFiles] = useState<readonly string[]>([]);
   const [savingFiles, setSavingFiles] = useState<readonly string[] | null>(null);
   const [documentActionsSlot, setDocumentActionsSlot] = useState<HTMLElement | null>(null);
@@ -1998,7 +2011,7 @@ function FilePreviewPanelContent({
   }, [breadcrumbPath, breadcrumbTrail, canReadFiles]);
 
   const toggleExplorer = () => {
-    if (viewerForPath) {
+    if (viewerForPath || tableAsStructures) {
       setScienceExplorerOpen((current) => !current);
       return;
     }
@@ -2110,6 +2123,19 @@ function FilePreviewPanelContent({
               <WrapTextIcon className="size-3.5" />
             </FileSurfaceAction>
           ) : null}
+          {supportsCompounds && renderTable && (
+            <FileSurfaceAction
+              label={tableAsStructures ? m(msg("Show table")) : m(structureLabels.structures)}
+              pressed={tableAsStructures}
+              onPress={() => setCompoundTablePath(tableAsStructures ? null : previewPath)}
+            >
+              {tableAsStructures ? (
+                <Table2Icon className="size-3.5" />
+              ) : (
+                <HexagonIcon className="size-3.5" />
+              )}
+            </FileSurfaceAction>
+          )}
           {canToggleRendered && renderedMode ? (
             <FileSurfaceAction
               label={renderedToggleLabel(renderedMode, rendered, m)}
@@ -2452,7 +2478,7 @@ function FilePreviewPanelContent({
               <Spinner size="lg" />
             </div>
           ) : relativePath && file.data ? (
-            renderScience && viewer ? (
+            renderScience || (tableAsStructures && renderTable) ? (
               <RenderErrorBoundary
                 resetKeys={[positionKey, file.data.contents]}
                 fallback={
@@ -2463,10 +2489,14 @@ function FilePreviewPanelContent({
                 }
               >
                 <Suspense fallback={<FileSurfaceLoading />}>
-                  {viewer.kind === "network" ? (
+                  {viewer?.kind === "network" ? (
                     <NetworkViewer contents={file.data.contents} path={relativePath} />
                   ) : (
                     <StructureViewer
+                      environmentId={environmentId}
+                      cwd={cwd}
+                      canSave={!isHostFile && canWriteFiles && !file.data.readOnly}
+                      onSaved={(savedPath) => onOpenFile(projectPanelPath(savedPath), "kept")}
                       key={positionKey}
                       contents={file.data.contents}
                       path={relativePath}

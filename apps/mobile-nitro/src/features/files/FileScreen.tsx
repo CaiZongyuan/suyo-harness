@@ -1,11 +1,21 @@
-import { structureDocument } from "@t3tools/client-runtime/structure-preview";
+import {
+  structureDocument,
+  hasCompoundTable,
+  structureLabels,
+} from "@t3tools/client-runtime/structure-preview";
+import {
+  handleStructureAction,
+  structurePosition,
+  rememberStructure,
+} from "@t3tools/client-runtime/structure-actions";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import structureScript from "./structure.generated.ts";
 import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
 import { readComposerDraft } from "../../state/composerDrafts.ts";
 import { queueComposerDraft } from "../thread/Composer.tsx";
-import { WebView } from "../../ui/WebView.tsx";
-import { projectEntryPath } from "@t3tools/client-runtime/project-entry-path";
+import { WebView, type PostToPage } from "../../ui/WebView.tsx";
+import { projectEntryPath, projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { useAtomValue } from "@effect/atom-react";
 import type { AssetResource } from "@t3tools/contracts/assets";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -29,7 +39,7 @@ import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, part, plural } from "gt-i18n";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
 import { ScrollView, ScrollViewContent, Text, View } from "nitro-ui-renderer";
@@ -227,6 +237,9 @@ export function ThreadFileScreen() {
         <AssetFile key={params.path} {...fileProps} view={view} />
       ) : (
         <TextFile
+          onSaved={(saved) =>
+            navigation.setParams({ path: projectPanelPath(saved), line: undefined })
+          }
           key={params.path}
           {...fileProps}
           kind={view}
@@ -301,7 +314,13 @@ function AssetFile(props: FileProps & { readonly view: AssetViewKind }) {
 }
 
 /** A text file as highlighted source, Markdown, CSV/TSV table, or SVG vector preview. */
-function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: number }) {
+function TextFile(
+  props: FileProps & {
+    readonly onSaved: (path: string) => void;
+    readonly kind: TextView;
+    readonly line?: number;
+  },
+) {
   const theme = useTheme();
   const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
@@ -335,13 +354,32 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
       ? parseDelimitedPreview(file.contents, delimiter, { inputComplete: !file.truncated })
       : null;
   const viewer = file && !file.truncated ? scientificViewer(path) : undefined;
-  const structureSource = viewer && rendered ? file?.contents : undefined;
+  const hasStructures = Boolean(
+    file && delimiter && !file.truncated && hasCompoundTable(path, file.contents),
+  );
+  const [showStructures, setShowStructures] = useState(false);
+  const tableAsStructures = hasStructures && showStructures;
+  const structureSource = (viewer || tableAsStructures) && rendered ? file?.contents : undefined;
+  const canSave =
+    useAtomValue(projectEnvironment.writeFile.permissionAtom(threadRef.environmentId)) &&
+    file?.readOnly !== true;
+  const scope = JSON.stringify([threadRef.environmentId, threadRef.threadId, cwd, path]);
+  const post = useRef<PostToPage | null>(null);
   const scientificDocument = useMemo(() => {
-    if (!viewer || structureSource === undefined) return null;
-    return viewer.kind === "network"
+    if (structureSource === undefined) return null;
+    return viewer?.kind === "network"
       ? mobileNetwork(structureSource, path, m, true)
-      : structureDocument(path, structureSource, m, structureScript, true);
-  }, [viewer, structureSource, path, m]);
+      : structureDocument(
+          path,
+          structureSource,
+          m,
+          structureScript,
+          true,
+          null,
+          structurePosition(scope),
+          canSave,
+        );
+  }, [viewer, structureSource, path, m, scope, canSave]);
   const hasRenderedView =
     viewer !== undefined ||
     props.kind === "markdown" ||
@@ -459,8 +497,11 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
             id: "preview",
             title: m(msg({ context: "file view mode" })`Preview`),
             icon: "eye",
-            selected: rendered,
-            onPress: () => setRendered(true),
+            selected: rendered && !tableAsStructures,
+            onPress: () => {
+              setShowStructures(false);
+              setRendered(true);
+            },
           },
           {
             id: "source",
@@ -468,6 +509,20 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
             icon: "doc.text",
             selected: !rendered,
             onPress: () => setRendered(false),
+          },
+        ]
+      : []),
+    ...(hasStructures
+      ? [
+          {
+            id: "structures",
+            title: m(structureLabels.structures),
+            icon: "square.grid.2x2",
+            selected: rendered && tableAsStructures,
+            onPress: () => {
+              setShowStructures(true);
+              setRendered(true);
+            },
           },
         ]
       : []),
@@ -530,11 +585,41 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
           source={{ html: doc.html }}
           allowedURLs={["about:blank"]}
           ephemeral
-          onMessage={(id) => {
-            const text = doc.quote(id);
-            if (!text) return;
-            const draft = readComposerDraft(`${threadRef.environmentId}:${threadRef.threadId}`);
-            queueComposerDraft(threadRef, draft.text ? draft.text + "\n" + text : text, "append");
+          onAttach={(send) => {
+            post.current = send;
+            return () => {
+              post.current = null;
+            };
+          }}
+          onMessage={(message) => {
+            const source = post.current;
+            if (!source) return;
+            void handleStructureAction(doc, message, {
+              path,
+              cwd,
+              quote: (text) => {
+                const draft = readComposerDraft(`${threadRef.environmentId}:${threadRef.threadId}`);
+                queueComposerDraft(
+                  threadRef,
+                  draft.text ? draft.text + "\n" + text : text,
+                  "append",
+                );
+              },
+              write: (input) =>
+                runAtomCommand(
+                  appAtomRegistry,
+                  projectEnvironment.writeFile,
+                  { environmentId: threadRef.environmentId, input },
+                  { reportFailure: false },
+                ),
+              reply: (message) => {
+                if (source === post.current) source(message);
+              },
+              remember: (position) => rememberStructure(scope, position),
+              open: (saved) => {
+                if (source === post.current) props.onSaved(saved);
+              },
+            });
           }}
         />
       );

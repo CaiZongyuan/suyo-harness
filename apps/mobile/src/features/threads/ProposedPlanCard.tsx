@@ -75,7 +75,7 @@ export function ProposedPlanCard(props: {
           onPress={() =>
             Dialog.prompt({
               title: gt`Save plan to workspace`,
-              // The write replaces an existing file, and the RPC has no create-only mode.
+              // Plan saves replace an existing file at this path.
               message: gt`Enter a path relative to the thread's workspace. A file already at that path is replaced.`,
               initialValue: lastPath,
               confirmText: gt({ context: "verb, confirm button" })`Save`,
