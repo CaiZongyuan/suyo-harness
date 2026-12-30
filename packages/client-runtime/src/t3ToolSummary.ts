@@ -1190,8 +1190,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Searched T3 tools ${{ count }} time`,
-                other: part`Searched T3 tools ${{ count }} times`,
+                one: part`Searched SUYO tools ${{ count }} time`,
+                other: part`Searched SUYO tools ${{ count }} times`,
               },
             )}`,
           )
@@ -1199,8 +1199,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Tried to search T3 tools ${{ count }} time`,
-                other: part`Tried to search T3 tools ${{ count }} times`,
+                one: part`Tried to search SUYO tools ${{ count }} time`,
+                other: part`Tried to search SUYO tools ${{ count }} times`,
               },
             )}`,
           );
@@ -1827,6 +1827,21 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "aidd-capabilities":
+      label = done
+        ? resolve(msg("Checked AIDD tools"))
+        : resolve(msg("Failed to check AIDD tools"));
+      break;
+    case "aidd-compound":
+      label = done
+        ? resolve(msg("Calculated molecular properties"))
+        : resolve(msg("Failed to calculate molecular properties"));
+      break;
+    case "aidd-inspect":
+      label = done
+        ? resolve(msg("Inspected a scientific file"))
+        : resolve(msg("Failed to inspect a scientific file"));
+      break;
     case "capabilities": {
       const count = selected.length;
       label = done

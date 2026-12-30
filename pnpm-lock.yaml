@@ -2621,6 +2621,9 @@ importers:
       micromark-util-subtokenize:
         specifier: 'catalog:'
         version: 2.1.0
+      openchemlib:
+        specifier: 9.26.0
+        version: 9.26.0
       property-information:
         specifier: ^7.2.0
         version: 7.2.0

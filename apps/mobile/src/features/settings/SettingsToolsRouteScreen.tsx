@@ -18,6 +18,8 @@ import { McpServerIcon } from "../../components/McpServerIcon";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { ListActionRow } from "../../components/ui/ListActionRow";
+import { ListSection } from "../../components/ui/ListSection";
+import { AIDD_TOOLS, AIDD_TOOLS_TITLE } from "@t3tools/client-runtime/tools-settings";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { McpSignInSheet, type McpSignInTarget } from "../threads/McpSignInSheet";
 import { EnvironmentMatrix } from "./components/EnvironmentMatrix";
@@ -66,6 +68,17 @@ export function SettingsToolsRouteScreen() {
           </Text>
         ) : (
           <>
+            <ListSection title={m(AIDD_TOOLS_TITLE)} separated>
+              {AIDD_TOOLS.map((tool) => (
+                <View key={tool.name} className="gap-1 px-4 py-3">
+                  <Text textRole="body">{m(tool.title)}</Text>
+                  <Text className="text-foreground-muted">{m(tool.example)}</Text>
+                  <Text selectable className="font-mono text-xs text-foreground-muted">
+                    {tool.name}
+                  </Text>
+                </View>
+              ))}
+            </ListSection>
             <UnreadToolsSection environments={environments} />
             <EnvironmentMatrix
               rows={rows}

@@ -101,20 +101,20 @@ describe("Pi orchestration prompt section", () => {
       assert.isTrue(result!.systemPrompt.startsWith(`${event.systemPrompt}\n\n`));
       assert.include(result!.systemPrompt, "orchestrator_capabilities");
       assert.include(result!.systemPrompt, PULL_REQUEST_LINKING_INSTRUCTIONS);
-      assert.include(result!.systemPrompt, "## T3 Code browser");
+      assert.include(result!.systemPrompt, "## SUYO browser");
       const withoutBrowser = await loadMcpBridge();
       assert.notInclude(
         (await withoutBrowser.handlers.get("before_agent_start")!(event, {
           ui: { notify: assert.fail },
         }))!.systemPrompt,
-        "## T3 Code browser",
+        "## SUYO browser",
       );
       const sections = {};
       await hook(
         { systemPrompt: "base", systemPromptOptions: { sections } },
         { ui: { notify: assert.fail } },
       );
-      assert.include(JSON.stringify(sections), "## T3 Code browser");
+      assert.include(JSON.stringify(sections), "## SUYO browser");
     }
   });
 
@@ -127,12 +127,14 @@ describe("Pi orchestration prompt section", () => {
         { ui: { notify: assert.fail } },
       );
     assert.isUndefined(await start());
-    assert.include(sections.t3_code_orchestration, t3CodeOrchestrationSections(false)[0]!);
+    assert.include(sections.t3_code_orchestration, t3CodeOrchestrationSections(false).join("\n\n"));
+    assert.include(sections.t3_code_orchestration, "SUYO");
+    assert.include(sections.t3_code_orchestration, "aidd_capabilities");
     assert.include(sections.t3_code_orchestration, PULL_REQUEST_LINKING_INSTRUCTIONS);
 
     bridge.restoreActiveTools([...bridge.getActiveTools(), "subagent"]);
     await start();
-    assert.include(sections.t3_code_orchestration, t3CodeOrchestrationSections(true)[0]!);
+    assert.include(sections.t3_code_orchestration, t3CodeOrchestrationSections(true).join("\n\n"));
   });
 });
 

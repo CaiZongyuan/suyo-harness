@@ -29,6 +29,7 @@ import { EnvironmentMatrix, MatrixListRow } from "./EnvironmentMatrix.tsx";
 import { SettingsFilterBar } from "./EnvironmentPicker.tsx";
 import { startMcpServerEditor } from "./mcpServerEditor.ts";
 import { useTools, useToolsEnvironment } from "./tools.ts";
+import { AIDD_TOOLS, AIDD_TOOLS_TITLE } from "@t3tools/client-runtime/tools-settings";
 
 export const TOOLS_TITLE = msg("Tools");
 
@@ -55,6 +56,18 @@ export function ToolsScreen() {
     <View layout={{ flex: 1 }}>
       <SettingsFilterBar title={m(TOOLS_TITLE)} />
       <SettingsPage lazy>
+        {online.length > 0 && (
+          <GroupedSection key="aidd" title={m(AIDD_TOOLS_TITLE)} separated>
+            {AIDD_TOOLS.map((tool) => (
+              <MatrixListRow
+                key={tool.name}
+                title={m(tool.title)}
+                note={{ text: tool.example }}
+                value={tool.name}
+              />
+            ))}
+          </GroupedSection>
+        )}
         {online.length === 0 ? (
           <Note key="none">
             {m(msg("Use the filter above to select a connected environment."))}

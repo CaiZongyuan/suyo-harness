@@ -1,3 +1,4 @@
+import { readMolecule, molecularProperties } from "@t3tools/shared/chemistry";
 // One isolated browsing context per file. The desktop iframe and both native WebViews own
 // their WebGL context, library listeners and document lifetime together.
 import { createViewer, type AtomSpec, type GLViewer } from "3dmol";
@@ -288,22 +289,7 @@ function viewControls(zoom: (factor: number) => void, fit: () => void) {
 
 let resumeDraft = input.previous?.draft;
 function compound(row: Compound) {
-  if (!row.source) throw new Error("Missing molecule");
-  if ((row.format === "smi" && row.source.length > 1024) || row.source.length > 180000)
-    throw new RangeError();
-  const molecule =
-    row.format === "smi" ? Molecule.fromSmiles(row.source) : Molecule.fromMolfile(row.source);
-  if (!molecule.getAllAtoms()) throw new Error("Empty molecule");
-  if (molecule.getAllAtoms() > 500) throw new RangeError();
-  if (row.format === "sdf") {
-    const hasLayout = Array.from({ length: molecule.getAllAtoms() }, (_, index) => index).some(
-      (index) =>
-        molecule.getAtomX(index) !== molecule.getAtomX(0) ||
-        molecule.getAtomY(index) !== molecule.getAtomY(0),
-    );
-    if (molecule.is3D() || !hasLayout) molecule.inventCoordinates();
-  }
-  molecule.validate();
+  const molecule = readMolecule(row);
   const smiles = molecule.toIsomericSmiles();
   const image = el("img");
   image.alt = smiles;
@@ -340,8 +326,7 @@ function compound(row: Compound) {
 }
 
 function properties(molecule: Molecule, row: Compound, edited = false) {
-  const formula = molecule.getMolecularFormula();
-  const smiles = molecule.toIsomericSmiles();
+  const { formula, molarMassGPerMol, smiles, implicitH, bonds } = molecularProperties(molecule);
   details.replaceChildren();
   details.className = "compound-details";
   if (row.properties.length || edited) {
@@ -349,17 +334,13 @@ function properties(molecule: Molecule, row: Compound, edited = false) {
     heading.className = "group";
     details.append(heading);
   }
-  detail(labels.formula, formula.formula);
-  detail(labels.mass, `${formula.relativeWeight.toFixed(3)} g/mol`);
-  let implicitH = 0;
-  for (let index = 0; index < molecule.getAllAtoms(); index++) {
-    implicitH += molecule.getImplicitHydrogens(index);
-  }
+  detail(labels.formula, formula);
+  detail(labels.mass, `${molarMassGPerMol.toFixed(3)} g/mol`);
   detail(
     labels.atoms,
     implicitH ? `${molecule.getAllAtoms()} + ${implicitH} H` : molecule.getAllAtoms(),
   );
-  detail(labels.bonds, molecule.getAllBonds() + implicitH);
+  detail(labels.bonds, bonds);
   detail("SMILES", smiles);
   if (row.properties.length && !edited) {
     const heading = el("dt", labels.original);

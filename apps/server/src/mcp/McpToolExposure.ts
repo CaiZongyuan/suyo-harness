@@ -5,8 +5,11 @@ import * as Effect from "effect/Effect";
 export const TOOL_SEARCH = "tool_search";
 export const TOOL_CALL = "tool_call";
 
-/** What a deferring client lists before it searches. Pi's extension declares the same three. */
+/** Research tools stay visible alongside orchestration, including before the first search. */
 const DIRECT_TOOLS: ReadonlySet<string> = new Set([
+  "aidd_capabilities",
+  "aidd_compound",
+  "aidd_inspect",
   "orchestrator_capabilities",
   "delegate_task",
   "task_status",
@@ -116,8 +119,10 @@ export const make = (
     search: Effect.fn("McpToolExposure.search")(function* (providerSessionId, query, options) {
       const terms = query
         .toLowerCase()
-        .split(/[^a-z0-9_]+/u)
+        .split(/[^\p{L}\p{N}_]+/u)
         .filter(Boolean);
+      if (/科研|药物发现|小分子|化合物|分子式|摩尔质量|蛋白|基因|残基|网络图/.test(query))
+        terms.push("aidd");
       if (
         options?.mode === "deferred-proxy" &&
         terms.some((term) => term === "remind" || term === "reminder" || term === "reminders")

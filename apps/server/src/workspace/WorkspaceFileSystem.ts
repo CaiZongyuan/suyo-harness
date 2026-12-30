@@ -165,6 +165,7 @@ export class WorkspaceFileSystem extends Context.Service<
 
     readonly readFile: (
       input: ProjectReadFileInput,
+      options?: { readonly workspaceOnly: true },
     ) => Effect.Effect<
       ProjectReadFileResult,
       WorkspaceFileSystemError | WorkspacePaths.WorkspacePathOutsideRootError
@@ -384,6 +385,7 @@ export const make = Effect.gen(function* () {
    */
   const resolveReadTarget = Effect.fn("WorkspaceFileSystem.resolveReadTarget")(function* (
     input: ProjectReadFileInput,
+    workspaceOnly = false,
   ) {
     const resolveRealpath = yield* Realpath;
     const requestedPath = input.relativePath;
@@ -401,6 +403,12 @@ export const make = Effect.gen(function* () {
       });
     }
     if (path.isAbsolute(hostPath)) {
+      if (workspaceOnly) {
+        return yield* new WorkspacePaths.WorkspacePathOutsideRootError({
+          workspaceRoot: input.cwd,
+          relativePath: requestedPath,
+        });
+      }
       // Native realpath hands Windows a `\\?\` path as written, `..` included,
       // so a network path must be the resolved one the check above approved.
       // Others keep POSIX `link/..` semantics, which resolving first would change.
@@ -495,7 +503,7 @@ export const make = Effect.gen(function* () {
     });
     // A link out of the workspace reads like an absolute path would; writes still refuse it.
     const outsideRoot = !isInsideRealRoot(realWorkspaceRoot, resolved.realTargetPath);
-    if (outsideRoot && isNetworkPath(resolved.realTargetPath)) {
+    if (outsideRoot && (workspaceOnly || isNetworkPath(resolved.realTargetPath))) {
       return yield* new WorkspaceFilePathEscapeError({
         workspaceRoot: input.cwd,
         relativePath: input.relativePath,
@@ -661,8 +669,8 @@ export const make = Effect.gen(function* () {
 
   const readFile: WorkspaceFileSystem["Service"]["readFile"] = Effect.fn(
     "WorkspaceFileSystem.readFile",
-  )(function* (input) {
-    const target = yield* resolveReadTarget(input);
+  )(function* (input, options) {
+    const target = yield* resolveReadTarget(input, options?.workspaceOnly);
     return yield* readTarget(input, target, PROJECT_READ_FILE_MAX_BYTES);
   });
 

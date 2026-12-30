@@ -445,6 +445,57 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
+    "Check\nChecking\nChecked\nAIDD tools",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Checking AIDD tools",
+            completed: "Checked AIDD tools",
+            failed: "Failed to check AIDD tools",
+            declined: "Declined to check AIDD tools",
+            stopped: "Stopped checking AIDD tools",
+            other: "Checking AIDD tools",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Calculate\nCalculating\nCalculated\nmolecular properties",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Calculating molecular properties",
+            completed: "Calculated molecular properties",
+            failed: "Failed to calculate molecular properties",
+            declined: "Declined to calculate molecular properties",
+            stopped: "Stopped calculating molecular properties",
+            other: "Calculating molecular properties",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Inspect\nInspecting\nInspected\na scientific file",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Inspecting a scientific file",
+            completed: "Inspected a scientific file",
+            failed: "Failed to inspect a scientific file",
+            declined: "Declined to inspect a scientific file",
+            stopped: "Stopped inspecting a scientific file",
+            other: "Inspecting a scientific file",
+          },
+        )}`,
+    },
+  ],
+  [
     "Get\nGetting\nGot\norchestration capabilities",
     {
       detail: ({ status }: { status: string }) =>
@@ -598,103 +649,103 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Create\nCreating\nCreated\nT3 threads",
+    "Create\nCreating\nCreated\nSUYO threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Creating T3 threads",
-            completed: "Created T3 threads",
-            failed: "Failed to create T3 threads",
-            declined: "Declined to create T3 threads",
-            stopped: "Stopped creating T3 threads",
-            other: "Creating T3 threads",
+            inProgress: "Creating SUYO threads",
+            completed: "Created SUYO threads",
+            failed: "Failed to create SUYO threads",
+            declined: "Declined to create SUYO threads",
+            stopped: "Stopped creating SUYO threads",
+            other: "Creating SUYO threads",
           },
         )}`,
     },
   ],
   [
-    "Start\nStarting\nStarted\na T3 thread",
+    "Start\nStarting\nStarted\na SUYO thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Starting a T3 thread",
-            completed: "Started a T3 thread",
-            failed: "Failed to start a T3 thread",
-            declined: "Declined to start a T3 thread",
-            stopped: "Stopped starting a T3 thread",
-            other: "Starting a T3 thread",
+            inProgress: "Starting a SUYO thread",
+            completed: "Started a SUYO thread",
+            failed: "Failed to start a SUYO thread",
+            declined: "Declined to start a SUYO thread",
+            stopped: "Stopped starting a SUYO thread",
+            other: "Starting a SUYO thread",
           },
         )}`,
     },
   ],
   [
-    "List\nListing\nListed\nT3 threads",
+    "List\nListing\nListed\nSUYO threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Listing T3 threads",
-            completed: "Listed T3 threads",
-            failed: "Failed to list T3 threads",
-            declined: "Declined to list T3 threads",
-            stopped: "Stopped listing T3 threads",
-            other: "Listing T3 threads",
+            inProgress: "Listing SUYO threads",
+            completed: "Listed SUYO threads",
+            failed: "Failed to list SUYO threads",
+            declined: "Declined to list SUYO threads",
+            stopped: "Stopped listing SUYO threads",
+            other: "Listing SUYO threads",
           },
         )}`,
     },
   ],
   [
-    "Read\nReading\nRead\na T3 thread",
+    "Read\nReading\nRead\na SUYO thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Reading a T3 thread",
-            completed: "Read a T3 thread",
-            failed: "Failed to read a T3 thread",
-            declined: "Declined to read a T3 thread",
-            stopped: "Stopped reading a T3 thread",
-            other: "Reading a T3 thread",
+            inProgress: "Reading a SUYO thread",
+            completed: "Read a SUYO thread",
+            failed: "Failed to read a SUYO thread",
+            declined: "Declined to read a SUYO thread",
+            stopped: "Stopped reading a SUYO thread",
+            other: "Reading a SUYO thread",
           },
         )}`,
     },
   ],
   [
-    "Send\nSending\nSent\nto a T3 thread",
+    "Send\nSending\nSent\nto a SUYO thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Sending to a T3 thread",
-            completed: "Sent to a T3 thread",
-            failed: "Failed to send to a T3 thread",
-            declined: "Declined to send to a T3 thread",
-            stopped: "Stopped sending to a T3 thread",
-            other: "Sending to a T3 thread",
+            inProgress: "Sending to a SUYO thread",
+            completed: "Sent to a SUYO thread",
+            failed: "Failed to send to a SUYO thread",
+            declined: "Declined to send to a SUYO thread",
+            stopped: "Stopped sending to a SUYO thread",
+            other: "Sending to a SUYO thread",
           },
         )}`,
     },
   ],
   [
-    "Wait\nWaiting\nWaited\nfor a T3 thread",
+    "Wait\nWaiting\nWaited\nfor a SUYO thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Waiting for a T3 thread",
-            completed: "Waited for a T3 thread",
-            failed: "Failed to wait for a T3 thread",
-            declined: "Declined to wait for a T3 thread",
-            stopped: "Stopped waiting for a T3 thread",
-            other: "Waiting for a T3 thread",
+            inProgress: "Waiting for a SUYO thread",
+            completed: "Waited for a SUYO thread",
+            failed: "Failed to wait for a SUYO thread",
+            declined: "Declined to wait for a SUYO thread",
+            stopped: "Stopped waiting for a SUYO thread",
+            other: "Waiting for a SUYO thread",
           },
         )}`,
     },
@@ -734,18 +785,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Interrupt\nInterrupting\nRequested an interrupt of\na T3 thread",
+    "Interrupt\nInterrupting\nRequested an interrupt of\na SUYO thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Interrupting a T3 thread",
-            completed: "Requested an interrupt of a T3 thread",
-            failed: "Failed to interrupt a T3 thread",
-            declined: "Declined to interrupt a T3 thread",
-            stopped: "Stopped interrupting a T3 thread",
-            other: "Interrupting a T3 thread",
+            inProgress: "Interrupting a SUYO thread",
+            completed: "Requested an interrupt of a SUYO thread",
+            failed: "Failed to interrupt a SUYO thread",
+            declined: "Declined to interrupt a SUYO thread",
+            stopped: "Stopped interrupting a SUYO thread",
+            other: "Interrupting a SUYO thread",
           },
         )}`,
     },
@@ -1533,18 +1584,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Update\nUpdating\nUpdated\nT3 thread metadata",
+    "Update\nUpdating\nUpdated\nSUYO thread metadata",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Updating T3 thread metadata",
-            completed: "Updated T3 thread metadata",
-            failed: "Failed to update T3 thread metadata",
-            declined: "Declined to update T3 thread metadata",
-            stopped: "Stopped updating T3 thread metadata",
-            other: "Updating T3 thread metadata",
+            inProgress: "Updating SUYO thread metadata",
+            completed: "Updated SUYO thread metadata",
+            failed: "Failed to update SUYO thread metadata",
+            declined: "Declined to update SUYO thread metadata",
+            stopped: "Stopped updating SUYO thread metadata",
+            other: "Updating SUYO thread metadata",
           },
         )}`,
     },
@@ -2009,18 +2060,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Search\nSearching\nSearched\nT3 tools",
+    "Search\nSearching\nSearched\nSUYO tools",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Searching T3 tools",
-            completed: "Searched T3 tools",
-            failed: "Failed to search T3 tools",
-            declined: "Declined to search T3 tools",
-            stopped: "Stopped searching T3 tools",
-            other: "Searching T3 tools",
+            inProgress: "Searching SUYO tools",
+            completed: "Searched SUYO tools",
+            failed: "Failed to search SUYO tools",
+            declined: "Declined to search SUYO tools",
+            stopped: "Stopped searching SUYO tools",
+            other: "Searching SUYO tools",
           },
         )}`,
     },

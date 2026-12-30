@@ -588,6 +588,12 @@
   "527bcefa90d24de5": [
     ["count", "plural", { "few": ["Próbowano użyć sterowania urządzeniem ", ["count"], " razy"], "many": ["Próbowano użyć sterowania urządzeniem ", ["count"], " razy"], "one": ["Próbowano użyć sterowania urządzeniem ", ["count"], " raz"], "other": ["Próbowano użyć sterowania urządzeniem ", ["count"], " razy"] }]
   ],
+  "7baac58ca4be1565": "Sprawdzono narzędzia AIDD",
+  "6bb1bac44ae28a61": "Nie udało się sprawdzić narzędzi AIDD",
+  "f700408e82fd132c": "Obliczono właściwości cząsteczki",
+  "882d36823e02843f": "Nie udało się obliczyć właściwości cząsteczki",
+  "22173db4c87c64ff": "Sprawdzono plik badawczy",
+  "f9b0896be18d4d14": "Nie udało się sprawdzić pliku badawczego",
   "44ffe89f0d8b4186": [
     ["count", "plural", { "few": ["Sprawdzono możliwości orkiestracji ", ["count"], " razy"], "many": ["Sprawdzono możliwości orkiestracji ", ["count"], " razy"], "one": ["Sprawdzono możliwości orkiestracji ", ["count"], " raz"], "other": ["Sprawdzono możliwości orkiestracji ", ["count"], " razy"] }]
   ],
@@ -866,16 +872,15 @@
   "b069ded57ef01684": "Przejrzyj teksty wprowadzenia",
   "01f591cca48d38b4": "Przenieś edytor na nowe API",
   "10205cfa484b5416": "Sprawdź, dlaczego pasek boczny skacze przy zmianie rozmiaru okna w widoku podzielonym",
-  "654df89ca5d0cb31": "Agenci w T3 Code przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
-  "b29ec552c308203a": "T3 Code wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
   "2cc08647bf57a097": [["count", "plural", { "few": [["count"], " środowiska"], "many": [["count"], " środowisk"], "one": [["count"], " środowisko"], "other": [["count"], " środowisk"] }]],
-  "934dbff92115ad4d": "Są we własnych konfiguracjach agentów, których T3 Code nigdy nie zmienia.",
+  "b2b4c5969d327696": "Są we własnych konfiguracjach agentów, których SUYO nigdy nie zmienia.",
   "169e4fc028407576": "Po wyłączeniu go w środowisku Claude, Codex i GitHub Copilot przestają go tam wczytywać. Inni agenci nadal to robią.",
   "be76cdbc306079a9": ["Brama MCP jest wyłączona w: ", ["environments"], ". Logowania nie są tam używane."],
   "8deba54eb5e045d1": "Nie udało się odczytać konfiguracji agentów",
   "01d3bf21b276a7dc": "Nie udało się sprawdzić serwerów MCP",
-  "4f168b63675a02e1": "Agenci przestają go dostawać od T3 Code.",
+  "4444f56b70ed34c3": "Wbudowane narzędzia AIDD",
   "fa08b2e229482baf": ["Pozostaje w: ", ["environments"]],
+  "c4dafa2cd22960a6": "SUYO wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
   "cbf47c59b0ae22c4": "Zalogowano",
   "a41f942a5d5544d7": "Wymagają logowania",
   "c7b3ae5f93e6f973": "Inne serwery",
@@ -1423,7 +1428,7 @@
     "."
   ],
   "bea831d808c58a30": "Aktualizacja serwera nie powiodła się:",
-  "806f44c2bf6a1aa6": "Narzędzia T3 Code",
+  "e7545e112d908c14": "Narzędzia SUYO",
   "4794fd5ae2302a97": ["Zawsze dozwolone: ", ["count"]],
   "7d58eea9b7b3617b": "Nie udało się zsynchronizować danych środowiska.",
   "1f18ce565b54190e": [["count", "plural", { "few": ["Uruchomiono ", ["count"], " subagenty"], "many": ["Uruchomiono ", ["count"], " subagentów"], "one": ["Uruchomiono ", ["count"], " subagenta"], "other": ["Uruchomiono ", ["count"], " subagentów"] }]],
@@ -1852,6 +1857,26 @@
       }
     ]
   ],
+  "d68eb1a90ad8a661": [
+    ["status", "select", { "completed": "Sprawdzono narzędzia AIDD", "declined": "Odrzucono sprawdzenie narzędzi AIDD", "failed": "Nie udało się sprawdzić narzędzi AIDD", "inProgress": "Sprawdzanie narzędzi AIDD", "other": "Sprawdzanie narzędzi AIDD", "stopped": "Zatrzymano sprawdzanie narzędzi AIDD" }]
+  ],
+  "078ecafe36edbbaa": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Obliczono właściwości cząsteczki",
+        "declined": "Odrzucono obliczenie właściwości cząsteczki",
+        "failed": "Nie udało się obliczyć właściwości cząsteczki",
+        "inProgress": "Obliczanie właściwości cząsteczki",
+        "other": "Obliczanie właściwości cząsteczki",
+        "stopped": "Zatrzymano obliczanie właściwości cząsteczki"
+      }
+    ]
+  ],
+  "f6aa3e46551a9c36": [
+    ["status", "select", { "completed": "Sprawdzono plik badawczy", "declined": "Odrzucono sprawdzenie pliku badawczego", "failed": "Nie udało się sprawdzić pliku badawczego", "inProgress": "Sprawdzanie pliku badawczego", "other": "Sprawdzanie pliku badawczego", "stopped": "Zatrzymano sprawdzanie pliku badawczego" }]
+  ],
   "ecf70861f67aaf40": [
     [
       "status",
@@ -1952,18 +1977,20 @@
     ]
   ],
   "ff6c7578d7672602": [["status", "select", { "completed": "Poproszono o sekret", "declined": "Odrzucono prośbę o sekret", "failed": "Nie udało się poprosić o sekret", "inProgress": "Prośba o sekret", "other": "Prośba o sekret", "stopped": "Zatrzymano prośbę o sekret" }]],
-  "f07ed192005ff2e7": [["status", "select", { "completed": "Utworzono wątki T3", "declined": "Odrzucono tworzenie wątków T3", "failed": "Nie udało się utworzyć wątków T3", "inProgress": "Tworzenie wątków T3", "other": "Tworzenie wątków T3", "stopped": "Zatrzymano tworzenie wątków T3" }]],
-  "8cba2374c6af2325": [["status", "select", { "completed": "Uruchomiono wątek T3", "declined": "Odrzucono uruchomienie wątku T3", "failed": "Nie udało się uruchomić wątku T3", "inProgress": "Uruchamianie wątku T3", "other": "Uruchamianie wątku T3", "stopped": "Zatrzymano uruchamianie wątku T3" }]],
-  "7143e444132a8d5a": [
+  "d1b1786a59c3d493": [["status", "select", { "completed": "Utworzono wątki SUYO", "declined": "Odrzucono tworzenie wątków SUYO", "failed": "Nie udało się utworzyć wątków SUYO", "inProgress": "Tworzenie wątków SUYO", "other": "Tworzenie wątków SUYO", "stopped": "Zatrzymano tworzenie wątków SUYO" }]],
+  "fa532c2442fe2af9": [["status", "select", { "completed": "Uruchomiono wątek SUYO", "declined": "Odrzucono uruchomienie wątku SUYO", "failed": "Nie udało się uruchomić wątku SUYO", "inProgress": "Uruchamianie wątku SUYO", "other": "Uruchamianie wątku SUYO", "stopped": "Zatrzymano uruchamianie wątku SUYO" }]],
+  "c3c9fe21d2c945d2": [
     [
       "status",
       "select",
-      { "completed": "Wyświetlono listę wątków T3", "declined": "Odrzucono wyświetlanie listy wątków T3", "failed": "Nie udało się wyświetlić listy wątków T3", "inProgress": "Wyświetlanie listy wątków T3", "other": "Wyświetlanie listy wątków T3", "stopped": "Zatrzymano wyświetlanie listy wątków T3" }
+      { "completed": "Wyświetlono listę wątków SUYO", "declined": "Odrzucono wyświetlanie listy wątków SUYO", "failed": "Nie udało się wyświetlić listy wątków SUYO", "inProgress": "Wyświetlanie listy wątków SUYO", "other": "Wyświetlanie listy wątków SUYO", "stopped": "Zatrzymano wyświetlanie listy wątków SUYO" }
     ]
   ],
-  "9361a5a94ab1a281": [["status", "select", { "completed": "Przeczytano wątek T3", "declined": "Odrzucono czytanie wątku T3", "failed": "Nie udało się przeczytać wątku T3", "inProgress": "Czytanie wątku T3", "other": "Czytanie wątku T3", "stopped": "Zatrzymano czytanie wątku T3" }]],
-  "6a0a61799496d235": [["status", "select", { "completed": "Wysłano do wątku T3", "declined": "Odrzucono wysyłanie do wątku T3", "failed": "Nie udało się wysłać do wątku T3", "inProgress": "Wysyłanie do wątku T3", "other": "Wysyłanie do wątku T3", "stopped": "Zatrzymano wysyłanie do wątku T3" }]],
-  "3632732db1ce1416": [["status", "select", { "completed": "Oczekiwano na wątek T3", "declined": "Odrzucono oczekiwanie na wątek T3", "failed": "Nie udało się doczekać na wątek T3", "inProgress": "Oczekiwanie na wątek T3", "other": "Oczekiwanie na wątek T3", "stopped": "Zatrzymano oczekiwanie na wątek T3" }]],
+  "a45dc1d11df027ec": [["status", "select", { "completed": "Przeczytano wątek SUYO", "declined": "Odrzucono czytanie wątku SUYO", "failed": "Nie udało się przeczytać wątku SUYO", "inProgress": "Czytanie wątku SUYO", "other": "Czytanie wątku SUYO", "stopped": "Zatrzymano czytanie wątku SUYO" }]],
+  "9e0d6636bc108b6b": [["status", "select", { "completed": "Wysłano do wątku SUYO", "declined": "Odrzucono wysyłanie do wątku SUYO", "failed": "Nie udało się wysłać do wątku SUYO", "inProgress": "Wysyłanie do wątku SUYO", "other": "Wysyłanie do wątku SUYO", "stopped": "Zatrzymano wysyłanie do wątku SUYO" }]],
+  "edb17ec34935e2e4": [
+    ["status", "select", { "completed": "Oczekiwano na wątek SUYO", "declined": "Odrzucono oczekiwanie na wątek SUYO", "failed": "Nie udało się doczekać na wątek SUYO", "inProgress": "Oczekiwanie na wątek SUYO", "other": "Oczekiwanie na wątek SUYO", "stopped": "Zatrzymano oczekiwanie na wątek SUYO" }]
+  ],
   "f4dc2a76137673b2": [
     [
       "status",
@@ -1978,7 +2005,7 @@
       { "completed": "Zaktualizowano oczekiwania w tle", "declined": "Odrzucono aktualizowanie oczekiwań w tle", "failed": "Nie udało się zaktualizować oczekiwań w tle", "inProgress": "Aktualizowanie oczekiwań w tle", "other": "Aktualizowanie oczekiwań w tle", "stopped": "Zatrzymano aktualizowanie oczekiwań w tle" }
     ]
   ],
-  "0f51af35ebc9e0b0": [["status", "select", { "completed": "Zażądano przerwania wątku T3", "declined": "Odrzucono przerywanie wątku T3", "failed": "Nie udało się przerwać wątku T3", "inProgress": "Przerywanie wątku T3", "other": "Przerywanie wątku T3", "stopped": "Zatrzymano przerywanie wątku T3" }]],
+  "9014de914265a667": [["status", "select", { "completed": "Zażądano przerwania wątku SUYO", "declined": "Odrzucono przerywanie wątku SUYO", "failed": "Nie udało się przerwać wątku SUYO", "inProgress": "Przerywanie wątku SUYO", "other": "Przerywanie wątku SUYO", "stopped": "Zatrzymano przerywanie wątku SUYO" }]],
   "71f02ff85485981b": [
     [
       "status",
@@ -2498,17 +2525,17 @@
     ["status", "select", { "completed": "Przeczytano transfery wątków", "declined": "Odrzucono czytanie transferów wątków", "failed": "Nie udało się przeczytać transferów wątków", "inProgress": "Czytanie transferów wątków", "other": "Czytanie transferów wątków", "stopped": "Zatrzymano czytanie transferów wątków" }]
   ],
   "cf89376931edc8a4": [["status", "select", { "completed": "Zorganizowano wątek", "declined": "Odrzucono organizowanie wątku", "failed": "Nie udało się zorganizować wątku", "inProgress": "Organizowanie wątku", "other": "Organizowanie wątku", "stopped": "Zatrzymano organizowanie wątku" }]],
-  "8b317df13b514c87": [
+  "f51ad8d6b4134b30": [
     [
       "status",
       "select",
       {
-        "completed": "Zaktualizowano metadane wątku T3",
-        "declined": "Odrzucono aktualizowanie metadanych wątku T3",
-        "failed": "Nie udało się zaktualizować metadanych wątku T3",
-        "inProgress": "Aktualizowanie metadanych wątku T3",
-        "other": "Aktualizowanie metadanych wątku T3",
-        "stopped": "Zatrzymano aktualizowanie metadanych wątku T3"
+        "completed": "Zaktualizowano metadane wątku SUYO",
+        "declined": "Odrzucono aktualizowanie metadanych wątku SUYO",
+        "failed": "Nie udało się zaktualizować metadanych wątku SUYO",
+        "inProgress": "Aktualizowanie metadanych wątku SUYO",
+        "other": "Aktualizowanie metadanych wątku SUYO",
+        "stopped": "Zatrzymano aktualizowanie metadanych wątku SUYO"
       }
     ]
   ],
@@ -2819,6 +2846,13 @@
   "565e362437d7ca22": "Powiąż zgłoszenie",
   "05c2fd21900a554a": "Odwiąż zgłoszenie",
   "659c3e2a86becef7": "Sprawdź powiązane zgłoszenia",
+  "ec5cce2e77d0204b": "Sprawdź narzędzia AIDD",
+  "ec5979ae43ec1693": "Jakich narzędzi AIDD i formatów plików mogę używać?",
+  "6a1cd1d82f244f3f": "Oblicz właściwości cząsteczki",
+  "4a366f43ef1e8d2b": "Oblicz wzór sumaryczny i masę molową etanolu (CCO).",
+  "4c5f5f0386f7ab45": "Sprawdź plik badawczy",
+  "11f7595a37a31b3f": "Sprawdź drugi rekord w pliku compounds.csv na podstawie jego zapisu SMILES.",
+  "8a7908c44e913f72": "Agenci w SUYO przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
   "355f11d151598dc4": "Pobierz możliwości orkiestracji",
   "11cedd35683a1ec6": "Oddeleguj zadanie podrzędne",
   "0c5899baa4bdea45": "Pobierz stan zadania oddelegowanego",
@@ -2828,15 +2862,15 @@
   "40c8e225eed10ca7": "Zaktualizuj zaplanowane zadanie",
   "0e50139ae52e8574": "Usuń zaplanowane zadanie",
   "426e688beafeafb5": "Poproś o sekret",
-  "65c6ae1b8c479bd9": "Utwórz wątki T3",
-  "0bf893cf81f4d690": "Uruchom wątek T3",
-  "991645bf3b64de7e": "Wyświetl listę wątków T3",
-  "fd3ad10da61be23e": "Przeczytaj wątek T3",
-  "a4ec28193a956093": "Wyślij do wątku T3",
-  "aff5dac41c1f2c66": "Zaczekaj na wątek T3",
+  "ae9019650e78e5a4": "Utwórz wątki SUYO",
+  "184b3d4ef1685877": "Uruchom wątek SUYO",
+  "6d2b38396f9e5d68": "Wyświetl listę wątków SUYO",
+  "f01393186e6968fd": "Przeczytaj wątek SUYO",
+  "73ee54567a251370": "Wyślij do wątku SUYO",
+  "6b6a30f09c15c20c": "Zaczekaj na wątek SUYO",
   "6c0f36e93d8e8707": "Zatrzymaj przepływ pracy",
   "ad9eee7524568002": "Zaktualizuj oczekiwania w tle",
-  "19b48fcc52328f1a": "Przerwij wątek T3",
+  "8fd80af54236f212": "Przerwij wątek SUYO",
   "c2df5bdda884d8bc": "Przekaż wątek do worktree git",
   "d27ed5407327d529": "Pobierz stan worktree wątku",
   "fc504215ae399b8d": "Pobierz stan przeglądarki podglądu",
@@ -2883,7 +2917,7 @@
   "b8f026420851a65e": "Przeszukaj treść wątku",
   "5f92fd5ae0997594": "Przeczytaj transfery wątków",
   "51dba0dc3fafe4af": "Zorganizuj wątek",
-  "aabc7679b1936396": "Zaktualizuj metadane wątku T3",
+  "10036ca2da430849": "Zaktualizuj metadane wątku SUYO",
   "bfe15d7f26aa7012": "Wyświetl listę gałęzi workspace",
   "509b376752a0aaac": "Wyświetl listę kart podglądu",
   "289a225a6b746ff3": "Zamknij kartę podglądu",
@@ -5365,8 +5399,8 @@
   "6a8ce5846e51d3bd": ["Wyłącz ", ["server"], " dla agentów w T3 Code"],
   "34866ffe6c166212": "Wyłącz",
   "f43fa890850a3e27": "Wyłączony",
-  "2354a8fa6832f30f": ["Włącz ponownie ", ["server"], " dla agentów w T3 Code"],
   "6e033e6754f40bdd": "Włącz",
+  "00624ed5f6bc0142": "Serwery z własnych konfiguracji Twoich agentów. Dodanie kopiuje serwer do SUYO bez zmieniania ich plików.",
   "03266c0790a8be16": ["Zalogowano do ", ["server"]],
   "f52e87345a345e4a": [["server"], " wymaga zalogowania w T3 Code"],
   "40444c5493b45927": "Agent potrzebuje tego logowania, aby korzystać z serwera. Dokończysz je w przeglądarce.",
@@ -5876,6 +5910,7 @@
   "795f6b613f378165": "Usuń",
   "e5898d81e5421df5": "Ten serwer MCP już nie istnieje.",
   "c372405c9b02c6d2": ["Zostanie usunięty z: ", ["environments"]],
+  "057a83e44a14ac3c": "Agenci przestają go dostawać od SUYO.",
   "0ee67c40e79362f8": "Brak folderu roboczego",
   "32cfc1bf9dd250a7": "Zmień folder projektu",
   "23e7449cfd05fb45": "Wybierz folder",
@@ -9961,12 +9996,12 @@
   "d4a54e392cc7b9aa": ["Dodano ", ["server"]],
   "f59c4eab59b5c8dd": "Dodaj serwer MCP",
   "d3262164682ff1f5": ["Edytuj ", ["server"]],
-  "66436082d2f0231b": ["Dodaj ", ["server"], " do T3 Code"],
-  "8c7e8e15a62e2dea": "Jak T3 Code się z nim łączy",
+  "3e5dc6de8b1fa499": ["Dodaj ", ["server"], " do SUYO"],
+  "fd9132eda13aecc7": "Jak SUYO się z nim łączy",
   "b9c4c7d3dfe7987e": "Rejestracja klienta",
   "e97d4e7821636f8b": "Zapisano. Wpisz, aby zastąpić.",
   "29dd981bf838aad1": "Tylko jeśli klient go ma",
-  "a09e9567c6f08d66": ["T3 Code nie zachowuje tych ustawień: ", ["settings"], "."],
+  "8ded36a106aa82eb": ["SUYO nie zachowuje tych ustawień: ", ["settings"], "."],
   "be21b2f58d2e4c60": "Nazwa nagłówka",
   "1894118c5ac15892": "Nazwa zmiennej",
   "3bcdb4aa83c99ebf": "Wartość",
@@ -9974,7 +10009,7 @@
   "9d81377ebcc1ad8c": ["Wartość ", ["name"]],
   "305dbd9eab931373": "Usuń nagłówek",
   "a8f1086a51ee475d": "Usuń zmienną",
-  "6c0859dc1af3b156": "Każdy agent dostaje go od T3 Code. Własna konfiguracja agenta pozostaje bez zmian.",
+  "6c52941d2e722c9e": "Każdy agent dostaje go od SUYO. Własna konfiguracja agenta pozostaje bez zmian.",
   "dc634d8a4725cea7": "URL",
   "6447d18e36447191": "Nagłówki",
   "9cdd790f59a62a8e": "Zmienne środowiskowe",
@@ -9984,8 +10019,8 @@
   "8bc4b2121710b2ea": "Rejestracja klienta",
   "5f35cdb6701a255d": "Automatyczna",
   "503855211a14e0ae": "Ręczna",
-  "f119b08bc6441449": "Użyj klienta zarejestrowanego na serwerze, dla serwerów takich jak Google, które nie pozwalają T3 Code zarejestrować własnego.",
-  "86e96d05466345ab": "T3 Code sam rejestruje klienta, gdy serwer loguje przez OAuth i na to pozwala.",
+  "5f92e556b0a16f08": "Użyj klienta zarejestrowanego na serwerze, dla serwerów takich jak Google, które nie pozwalają SUYO zarejestrować własnego.",
+  "34acb4321c3c27c9": "SUYO sam rejestruje klienta, gdy serwer loguje przez OAuth i na to pozwala.",
   "43c1f0f9ff920a00": "ID klienta",
   "c684ff9c409fc8c0": "Sekret klienta",
   "2645be659a9140fb": "Wystawca, jeśli inny niż serwer",
@@ -12006,8 +12041,10 @@
   "7f29049c25857579": ["Wylogowano z ", ["server"]],
   "50c4ca8304c74866": ["Nie udało się usunąć ", ["server"]],
   "e63d54d19bfab6c5": ["Usunięto ", ["server"]],
+  "b787c20934f2bdd8": ["Usuń ", ["server"], " z SUYO"],
   "3945df5ce3096fc9": ["Wyloguj z ", ["server"]],
   "ca1bdac0c5379462": ["Sprawdź ponownie ", ["server"]],
+  "605f88e3d2748bf5": ["Włącz ponownie ", ["server"], " dla agentów w SUYO"],
   "68175de4e6df4d1d": ["Usunąć ", ["server"], "?"],
   "88159ef0732ea254": [["count", "plural", { "one": [["count"], " serwer MCP wymaga uwagi"], "other": ["Serwery MCP wymagające uwagi (", ["count"], ")"], "few": [["count"], " serwery MCP wymagają uwagi"], "many": [["count"], " serwerów MCP wymaga uwagi"] }]],
   "7acaee18e3a7470e": ["Wymagane logowanie w ", ["provider"]],
@@ -12019,19 +12056,18 @@
   "0e3fe0755dea4902": ["Wymaga logowania w ", ["environment"]],
   "54028c4f8c1efe1e": ["Wymaga logowania w ", ["count"], " środowiskach"],
   "6da62d67c035a71b": ["Nie udało się sprawdzić: ", ["environments"]],
-  "961326a902d7b9df": ["Usuń ", ["server"], " z T3 Code"],
   "ed16b7112186fcee": "Znalezione u Twoich agentów",
   "ac0e43322ffe0fa7": "Pokaż serwery z",
-  "79a8700babd53540": "Już w T3 Code.",
-  "4d1ac47e59ac5c68": "Używa SSE, którego T3 Code nie obsługuje.",
+  "cfa9ede66e5326c0": "Już w SUYO.",
+  "b1da89074cdd081b": "Używa SSE, którego SUYO nie obsługuje.",
   "62f675cebd956a18": "Wyłączony",
-  "e2ee6e4a9f2bcaaa": "Wyłączony w ustawieniach. T3 Code nadal przechowuje logowanie.",
+  "50af2887a89e461c": "Wyłączony w ustawieniach. SUYO nadal przechowuje logowanie.",
   "0462bb0803bc46c8": "Lokalny",
-  "cc1a9b02fe13c9a9": "Działa na tym komputerze. T3 Code nadal przechowuje logowanie.",
+  "27b1bf467ee27ce2": "Działa na tym komputerze. SUYO nadal przechowuje logowanie.",
   "4fb23f60717d69d3": "Zwykłe HTTP",
-  "507dc2d8e54de112": "Nieszyfrowane HTTP do innego komputera; T3 Code nie wyśle tam logowania. T3 Code nadal przechowuje logowanie.",
+  "8d985f863ddcaf23": "Nieszyfrowane HTTP do innego komputera; SUYO nie wyśle tam logowania. SUYO nadal przechowuje logowanie.",
   "500ee9f256ddaf2f": "Niezaufany certyfikat",
-  "75bda118b81be0be": "Podczas sprawdzania opcji logowania T3 Code nie mógł zweryfikować certyfikatu TLS serwera MCP. Jeśli korzystasz z prywatnego urzędu certyfikacji, ustaw NODE_EXTRA_CA_CERTS na ścieżkę do jego pliku PEM i uruchom ponownie serwer T3 Code.",
+  "faa352dbd95e28be": "Podczas sprawdzania opcji logowania SUYO nie mógł zweryfikować certyfikatu TLS serwera MCP. Jeśli korzystasz z prywatnego urzędu certyfikacji, ustaw NODE_EXTRA_CA_CERTS na ścieżkę do jego pliku PEM i uruchom ponownie serwer SUYO.",
   "eb18941d08cbd941": "Nieosiągalny",
   "56f2dbd498ad43c7": "Nie udało się z nim połączyć, aby sprawdzić logowanie.",
   "6e26e63dc5feafca": "Używa nagłówków",
@@ -12041,7 +12077,7 @@
   "9eac33b5dfe37339": "Nie wymaga logowania. Każdy agent go dostaje.",
   "c81395b5770debd2": "Nie wymaga logowania. Każdy agent w tym projekcie go dostaje.",
   "ad480c858a398334": "Działa na tym komputerze.",
-  "9707bea3eb79cb1a": "Nieszyfrowane HTTP do innego komputera; T3 Code nie wyśle tam logowania.",
+  "74a3054f232b3bce": "Nieszyfrowane HTTP do innego komputera; SUYO nie wyśle tam logowania.",
   "87f474254f5564fe": "Wyłączony w ustawieniach.",
   "d7bf7c4fdd617190": "Sprawdzanie serwerów MCP…",
   "0b5843cf39b250c2": "Nie udało się sprawdzić serwerów MCP",
@@ -12051,7 +12087,6 @@
   "d2186474e9a34805": "Serwer",
   "e0f1789c4964d62c": "Adres lub polecenie",
   "ce3e67b64d87bb9c": "Wylogowywanie…",
-  "871c4d2ef9412bb1": "Serwery z własnych konfiguracji Twoich agentów. Dodanie kopiuje serwer do T3 Code bez zmieniania ich plików.",
   "7d15dc75ec276b91": "Odczytywanie konfiguracji agentów…",
   "14f96c8b70800339": "Nie udało się odczytać konfiguracji agentów",
   "afa0931235ed3081": "Nie znaleziono serwerów MCP",
@@ -12059,9 +12094,9 @@
   "3a47c1420ef44a91": "Wszyscy agenci",
   "e9f4c03a60bb16e0": "Źródło",
   "1c5d25b5c3efcf91": "Transport SSE",
-  "21e94917129d1ec8": "Dodano",
+  "5fa92468bd05e6fc": "Dodano",
   "3b7f35692d960ae2": "Nieobsługiwany",
-  "954a6cf2ca4a8afd": "Dodaj",
+  "f2b754faa8f3cb3d": "Dodaj",
   "885c3f0f158e54e3": "Systemowy monospace",
   "fcb3d30a4941a9ff": "Zresetuj czcionkę interfejsu do domyślnej",
   "cd06083d34011f56": "Wszystko poza blokami kodu i terminalem.",
@@ -13854,11 +13889,13 @@
   "9f218771174cc38d": "Monogram",
   "d181b3bad4079daa": [["count", "plural", { "one": ["Napisano ", ["count"], " raport opinii T3"], "few": ["Napisano ", ["count"], " raporty opinii T3"], "many": ["Napisano ", ["count"], " raportów opinii T3"], "other": ["Napisano ", ["count"], " raportu opinii T3"] }]],
   "e7c9da1231bedb7a": [["count", "plural", { "one": ["Próbowano napisać ", ["count"], " raport opinii T3"], "few": ["Próbowano napisać ", ["count"], " raporty opinii T3"], "many": ["Próbowano napisać ", ["count"], " raportów opinii T3"], "other": ["Próbowano napisać ", ["count"], " raportu opinii T3"] }]],
+  "a31d4696d4d0e179": [["count", "plural", { "one": ["Przeszukano narzędzia SUYO ", ["count"], " raz"], "few": ["Przeszukano narzędzia SUYO ", ["count"], " razy"], "many": ["Przeszukano narzędzia SUYO ", ["count"], " razy"], "other": ["Przeszukano narzędzia SUYO ", ["count"], " razy"] }]],
+  "94c414d39e779d6f": [
+    ["count", "plural", { "one": ["Próbowano przeszukać narzędzia SUYO ", ["count"], " raz"], "few": ["Próbowano przeszukać narzędzia SUYO ", ["count"], " razy"], "many": ["Próbowano przeszukać narzędzia SUYO ", ["count"], " razy"], "other": ["Próbowano przeszukać narzędzia SUYO ", ["count"], " razy"] }]
+  ],
   "99d5c1ebf7b55fa5": [["status", "select", { "completed": "Napisano opinię T3", "declined": "Odrzucono pisanie opinii T3", "failed": "Nie udało się napisać opinii T3", "inProgress": "Pisanie opinii T3", "other": "Pisanie opinii T3", "stopped": "Zatrzymano pisanie opinii T3" }]],
-  "7691b8f075264bbf": [["count", "plural", { "one": ["Przeszukano narzędzia T3 ", ["count"], " raz"], "few": ["Przeszukano narzędzia T3 ", ["count"], " razy"], "many": ["Przeszukano narzędzia T3 ", ["count"], " razy"], "other": ["Przeszukano narzędzia T3 ", ["count"], " razy"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "one": ["Próbowano przeszukać narzędzia T3 ", ["count"], " raz"], "few": ["Próbowano przeszukać narzędzia T3 ", ["count"], " razy"], "many": ["Próbowano przeszukać narzędzia T3 ", ["count"], " razy"], "other": ["Próbowano przeszukać narzędzia T3 ", ["count"], " razy"] }]],
-  "0bbbf11cb77ddc50": [
-    ["status", "select", { "completed": "Przeszukano narzędzia T3", "declined": "Odrzucono przeszukiwanie narzędzi T3", "failed": "Nie udało się przeszukać narzędzi T3", "inProgress": "Przeszukiwanie narzędzi T3", "other": "Przeszukiwanie narzędzi T3", "stopped": "Zatrzymano przeszukiwanie narzędzi T3" }]
+  "35f760f29d999561": [
+    ["status", "select", { "completed": "Przeszukano narzędzia SUYO", "declined": "Odrzucono przeszukiwanie narzędzi SUYO", "failed": "Nie udało się przeszukać narzędzi SUYO", "inProgress": "Przeszukiwanie narzędzi SUYO", "other": "Przeszukiwanie narzędzi SUYO", "stopped": "Zatrzymano przeszukiwanie narzędzi SUYO" }]
   ],
   "b4ed5e8267765416": [
     ["count", "plural", { "few": ["Ustawiono widżety ekranu początkowego ", ["count"], " razy"], "many": ["Ustawiono widżety ekranu początkowego ", ["count"], " razy"], "one": ["Ustawiono widżet ekranu początkowego ", ["count"], " raz"], "other": ["Ustawiono widżety ekranu początkowego ", ["count"], " razy"] }]

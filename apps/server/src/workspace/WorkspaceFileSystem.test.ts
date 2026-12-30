@@ -385,6 +385,13 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
             contents: "outside\n",
             readOnly: true,
           });
+          const rejected = yield* Effect.flip(
+            workspaceFileSystem.readFile(
+              { cwd, relativePath: "_files/specs/design.md" },
+              { workspaceOnly: true },
+            ),
+          );
+          expect(rejected._tag).toBe("WorkspaceFilePathEscapeError");
 
           const inside = yield* workspaceFileSystem.readFile({ cwd, relativePath: "inside.md" });
           expect(inside.readOnly).toBeUndefined();
@@ -396,6 +403,25 @@ it.layer(layerTest, { excludeTestServices: true })("WorkspaceFileSystemLive", (i
           });
           expect(missing.exists).toBe(false);
         }),
+    );
+
+    it.effect("keeps a workspace-only file inspector on relative project paths", () =>
+      Effect.gen(function* () {
+        const workspace = yield* WorkspaceFileSystem.WorkspaceFileSystem;
+        const path = yield* Path.Path;
+        const cwd = yield* makeTempDir;
+        yield* writeTextFile(cwd, "example.smi", "CCO");
+        expect(
+          (yield* workspace.readFile({ cwd, relativePath: "example.smi" }, { workspaceOnly: true }))
+            .contents,
+        ).toBe("CCO");
+        for (const relativePath of [path.join(cwd, "example.smi"), "../example.smi"]) {
+          const rejected = yield* Effect.flip(
+            workspace.readFile({ cwd, relativePath }, { workspaceOnly: true }),
+          );
+          expect(rejected._tag).toBe("WorkspacePathOutsideRootError");
+        }
+      }),
     );
 
     it.effect("drops a multibyte character split by the read limit", () =>

@@ -1386,6 +1386,17 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/scheduled-tasks",
   },
   {
+    id: "aidd-tools",
+    title: msg("Built-in AIDD tools"),
+    to: "/settings/tools",
+    scope: "environment",
+    searchTerms: [
+      msg("Calculate molecular properties"),
+      msg("Inspect a scientific file"),
+      "SMILES MOL SDF PDB CSV aidd_capabilities aidd_compound aidd_inspect",
+    ],
+  },
+  {
     id: "mcp-servers",
     title: msg("MCP servers"),
     to: "/settings/tools",
