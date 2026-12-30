@@ -233,9 +233,7 @@ const MermaidFilePreview = lazy(() =>
 );
 
 const NetworkViewer = lazy(() => import("./NetworkViewer"));
-const scientificPreviews = {
-  network: (props: React.ComponentProps<typeof NetworkViewer>) => <NetworkViewer {...props} />,
-} satisfies Record<ScientificViewerKind, unknown>;
+const StructureViewer = lazy(() => import("./StructureViewer"));
 
 const FILE_EXPLORER_STORAGE_KEY = "t3code.fileExplorerOpen";
 const RENDER_BROWSER_FILE_STORAGE_KEY = "t3code.renderBrowserFile";
@@ -1567,12 +1565,14 @@ function RenderedMarkdownSurface({
 }
 
 function renderedToggleLabel(
-  mode: "markdown" | "mermaid" | "html" | "table" | "scientific",
+  mode: "markdown" | "mermaid" | "html" | "table" | ScientificViewerKind,
   rendered: boolean,
   resolve: MessageResolver,
 ): string {
-  if (mode === "scientific")
+  if (mode === "network")
     return rendered ? resolve(msg("Show source")) : resolve(msg("Show network"));
+  if (mode === "compound" || mode === "protein" || mode === "genome")
+    return rendered ? resolve(msg("Show source")) : resolve(msg("Show preview"));
   if (mode === "mermaid")
     return rendered ? resolve(msg("Show Mermaid source")) : resolve(msg("Show rendered diagram"));
   if (mode === "markdown")
@@ -1782,7 +1782,7 @@ function FilePreviewPanelContent({
   const renderBrowserFile = isPdf || (isHtml && renderBrowserFilePreferred && revealHandled);
   const renderTable = tableDelimiter !== null && renderTablePreferred && revealHandled;
   const renderedMode = viewer
-    ? ("scientific" as const)
+    ? viewer.kind
     : isMermaid
       ? ("mermaid" as const)
       : isMarkdown
@@ -2463,11 +2463,15 @@ function FilePreviewPanelContent({
                 }
               >
                 <Suspense fallback={<FileSurfaceLoading />}>
-                  {scientificPreviews[viewer.kind]({
-                    viewer,
-                    contents: file.data.contents,
-                    path: relativePath,
-                  })}
+                  {viewer.kind === "network" ? (
+                    <NetworkViewer contents={file.data.contents} path={relativePath} />
+                  ) : (
+                    <StructureViewer
+                      key={positionKey}
+                      contents={file.data.contents}
+                      path={relativePath}
+                    />
+                  )}
                 </Suspense>
               </RenderErrorBoundary>
             ) : renderMermaid ? (

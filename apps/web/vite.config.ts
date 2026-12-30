@@ -8,7 +8,7 @@ import compression from "compression";
 import { playwright } from "vite-plus/test/browser-playwright";
 import { defineProject, type TestProjectInlineConfiguration } from "vite-plus/test/config";
 import "vite-plus/test/config";
-import { defineConfig, type Connect, type Plugin } from "vite-plus";
+import { build, defineConfig, type Connect, type Plugin } from "vite-plus";
 import * as Hash from "effect/Hash";
 import pkg from "./package.json" with { type: "json" };
 import pdfjsPkg from "pdfjs-dist/package.json" with { type: "json" };
@@ -123,6 +123,37 @@ function pendingResponsePlugin(): Plugin {
     name: "t3code:test-pending-response",
     configureServer(server) {
       server.middlewares.use("/__test-pending/", () => {});
+    },
+  };
+}
+
+// Keep chemistry and WebGL libraries inside the lifetime and origin of the preview frame.
+function structureScriptPlugin(): Plugin {
+  const id = "virtual:suyo-structure";
+  return {
+    name: "suyo:structure-script",
+    resolveId(source) {
+      return source === id ? `\0${id}` : null;
+    },
+    async load(source) {
+      if (source !== `\0${id}`) return null;
+      const entry = `${import.meta.dirname}/../../packages/client-runtime/src/structure.browser.ts`;
+      this.addWatchFile(entry);
+      const result = await build({
+        configFile: false,
+        logLevel: "silent",
+        build: {
+          write: false,
+          target: "es2022",
+          minify: true,
+          lib: { entry, name: "SuyoStructure", formats: ["iife"] },
+        },
+      });
+      const chunk = (Array.isArray(result) ? result : [result])
+        .flatMap((bundle) => ("output" in bundle ? bundle.output : []))
+        .find((output) => output.type === "chunk");
+      if (!chunk) throw new Error("Missing structure viewer script");
+      return `export default ${JSON.stringify(chunk.code)};`;
     },
   };
 }
@@ -440,6 +471,7 @@ export default defineConfig(({ command, mode }) => {
     },
     assetsInclude: ["**/*.wasm"],
     plugins: [
+      structureScriptPlugin(),
       suyoAssetsPlugin(),
       bootstrapTitlePlugin(),
       devCompressionPlugin(),

@@ -1864,6 +1864,9 @@ importers:
 
   packages/client-runtime:
     dependencies:
+      3dmol:
+        specifier: 2.5.3
+        version: 2.5.3
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=dce6312bb5f59c8fab7ab754b65e206873158a9ff7c61066e853d0654c3ee080)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1975,6 +1978,9 @@ importers:
       lucide:
         specifier: 0.564.0
         version: 0.564.0
+      openchemlib:
+        specifier: 9.26.0
+        version: 9.26.0
       three:
         specifier: 0.180.0
         version: 0.180.0
@@ -3235,6 +3241,10 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  3dmol@2.5.3:
+    resolution: {integrity: sha512-/rVirGSwU4HmqAm7GqDz6AUnrKB6Gv95QsjR/q6ig4VCs45mqGOaM7njageLgDjHnyJZBEd0GBEY1HeI/4MW2g==}
+    engines: {node: '>=16.16.0', npm: '>=8.11'}
 
   '@ai-sdk/gateway@4.0.160':
     resolution: {integrity: sha512-CE5n2rOyNNcxX3Ao2NndCDXGnb7jhikeM581XPkzlIh1U6iOayZAibbcTDNRPdI5cWa5Ei4QNjN4ZuJWmt+IGA==}
@@ -12416,6 +12426,9 @@ packages:
   invariant@2.2.4:
     resolution: {integrity: sha512-phJfQVBuaJM5raOpJjSfkiD6BpbCE4Ns//LaXl6wGYtUBY83nWS6Rf9tXm2e8VaK60JEjYldbPif/A2B1C2gNA==}
 
+  iobuffer@5.4.0:
+    resolution: {integrity: sha512-DRebOWuqDvxunfkNJAlc3IzWIPD5xVxwUNbHr7xKB8E6aLJxIPfNX3CoMJghcFjpv6RWQsrcJbghtEwSPoJqMA==}
+
   iobuffer@6.0.1:
     resolution: {integrity: sha512-SZWYkWNfjIXIBYSDpXDYIgshqtbOPsi4lviawAEceR1Kqk+sHDlcQjWrzNQsii80AyBY0q5c8HCTNjqo74ul+Q==}
 
@@ -13472,6 +13485,9 @@ packages:
     resolution: {integrity: sha512-WmmLty1YWwJl9yZi77v2dVIV6X2kuYV8YYBI/G3LWGKdGHmHUvL1z7FW0iDvEvGAwNEoc5x1tOOOyDnf5jJw/w==}
     engines: {node: '>= 10'}
 
+  netcdfjs@3.0.0:
+    resolution: {integrity: sha512-LOvT8KkC308qtpUkcBPiCMBtii7ZQCN6LxcVheWgyUeZ6DQWcpSRFV9dcVXLj/2eHZ/bre9tV5HTH4Sf93vrFw==}
+
   nitro-core@0.37.2:
     resolution: {integrity: sha512-dhagikz9VXXzfidRH/vPNJfYWPmTBArDOo9wE/wEqeERU9C8uRWz9YccOyNUOvADccPAZq319yzhDMoJ9excSQ==}
 
@@ -13789,6 +13805,9 @@ packages:
   openapi-sampler@1.7.11:
     resolution: {integrity: sha512-MpdmG+9cm1W5R/BASQNApcZam4RmK7Ahlcn5WqifHsA+Q7FiO/6qwRjopeJ4KY3LjminYyIOfjkz2p7MEmnstg==}
 
+  openchemlib@9.26.0:
+    resolution: {integrity: sha512-pbB641c9ykhZC8eRjqQzaaYhMOWiyp2RTsZo/fvgw7fie6fvMkgzsSvK+6/ERSOTZzyZ4X8ukhJG/MxI7aGFMA==}
+
   openid-client@6.9.1:
     resolution: {integrity: sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA==}
 
@@ -13941,6 +13960,9 @@ packages:
 
   pako@1.0.11:
     resolution: {integrity: sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==}
+
+  pako@2.2.0:
+    resolution: {integrity: sha512-zJq6RP/5q+TO2OpFV3FHzlPnFjmkb7Nc99a5SNjJE+uu/PkpChs+NIZSSzbBoD+6kjiISXjfYdwj1ZRQ81dz/w==}
 
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
@@ -15594,6 +15616,9 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
+  upng-js@2.1.0:
+    resolution: {integrity: sha512-d3xzZzpMP64YkjP5pr8gNyvBt7dLk/uGI67EctzDuVp4lCZyVMo0aJO6l/VDlgbInJYDY6cnClLoBp29eKWI6g==}
+
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
@@ -16108,6 +16133,13 @@ snapshots:
   2g@1.0.1(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
+
+  3dmol@2.5.3:
+    dependencies:
+      iobuffer: 5.4.0
+      netcdfjs: 3.0.0
+      pako: 2.2.0
+      upng-js: 2.1.0
 
   '@ai-sdk/gateway@4.0.160(zod@4.6.7)':
     dependencies:
@@ -25734,6 +25766,8 @@ snapshots:
     dependencies:
       loose-envify: 1.4.0
 
+  iobuffer@5.4.0: {}
+
   iobuffer@6.0.1: {}
 
   ip-address@10.7.6: {}
@@ -27158,6 +27192,10 @@ snapshots:
 
   neotraverse@1.0.1: {}
 
+  netcdfjs@3.0.0:
+    dependencies:
+      iobuffer: 5.4.0
+
   nitro-core@0.37.2: {}
 
   nitro-core@1.0.0-alpha.nightly.137.gd4793c40b8b8: {}
@@ -27558,6 +27596,8 @@ snapshots:
       fast-xml-parser: 5.7.3
       json-pointer: 0.6.2
 
+  openchemlib@9.26.0: {}
+
   openid-client@6.9.1:
     dependencies:
       jose: 6.3.1
@@ -27886,6 +27926,8 @@ snapshots:
       '@pagefind/windows-x64': 1.6.0
 
   pako@1.0.11: {}
+
+  pako@2.2.0: {}
 
   parse-entities@4.0.2:
     dependencies:
@@ -29727,6 +29769,10 @@ snapshots:
       browserslist: 4.29.0
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  upng-js@2.1.0:
+    dependencies:
+      pako: 1.0.11
 
   uri-js@4.4.1:
     dependencies:

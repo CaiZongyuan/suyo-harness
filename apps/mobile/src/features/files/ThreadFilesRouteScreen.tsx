@@ -1,3 +1,5 @@
+import { structureDocument } from "@t3tools/client-runtime/structure-preview";
+import structureScript from "@t3tools/mobile-structure-stream";
 import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
 import { WebView } from "react-native-webview";
@@ -238,7 +240,7 @@ function defaultViewMode(path: string | null): FileViewMode {
     : "source";
 }
 
-function NetworkFilePreview({
+function ScientificFilePreview({
   path,
   contents,
   environmentId,
@@ -254,7 +256,10 @@ function NetworkFilePreview({
   const top = useContentTopInset();
   const canQuote = threadId !== null;
   const doc = useMemo(
-    () => mobileNetwork(contents, path, m, canQuote),
+    () =>
+      scientificViewer(path)?.kind === "network"
+        ? mobileNetwork(contents, path, m, canQuote)
+        : structureDocument(path, contents, m, structureScript, canQuote),
     [contents, path, m, canQuote],
   );
   if ("error" in doc) return <EmptyState title={gt`No preview for this file`} detail={doc.error} />;
@@ -399,13 +404,9 @@ function FileContent(props: {
     return <FilePreviewLoading message={gt`Loading file...`} />;
   }
 
-  if (
-    props.activeMode === "preview" &&
-    !props.truncated &&
-    scientificViewer(props.relativePath)?.kind === "network"
-  )
+  if (props.activeMode === "preview" && !props.truncated && scientificViewer(props.relativePath))
     return (
-      <NetworkFilePreview
+      <ScientificFilePreview
         path={props.relativePath}
         contents={props.fileContents}
         environmentId={props.environmentId}

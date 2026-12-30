@@ -893,6 +893,21 @@ describe("ChatMarkdown workspace file opens", () => {
     threadId: ThreadId.make("thread"),
   };
 
+  it("opens a standalone structure result in the panel and keeps inline file links compact", async () => {
+    setup();
+    filesystemMetadata.mockResolvedValue(AsyncResult.success({ entries: [{ kind: "file" }] }));
+    using openFile = vi.spyOn(useRightPanelStore.getState(), "openFile");
+    await using screen = await renderText(
+      "[sample.smi](./sample.smi)\n\nSee [more.pdb](./more.pdb) for details.",
+      { cwd: "/repo", threadRef },
+    );
+    const cards = screen.container.querySelectorAll<HTMLAnchorElement>("[data-structure-file]");
+    expect(cards.length).toBe(1);
+    expect(cards[0]?.textContent).toContain("Compound");
+    await act(async () => cards[0]!.click());
+    await vi.waitFor(() => expect(openFile).toHaveBeenCalledOnce());
+  });
+
   it("opens a path from markdown rendered in another checkout under that checkout", async () => {
     setup();
     const scratchThread = { ...threadRef, threadId: ThreadId.make("scratch-thread") };

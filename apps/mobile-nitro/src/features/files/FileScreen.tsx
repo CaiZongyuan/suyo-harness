@@ -1,3 +1,5 @@
+import { structureDocument } from "@t3tools/client-runtime/structure-preview";
+import structureScript from "./structure.generated.ts";
 import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import { mobileNetwork } from "@t3tools/client-runtime/mobile-network";
 import { readComposerDraft } from "../../state/composerDrafts.ts";
@@ -332,14 +334,16 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
     file && delimiter
       ? parseDelimitedPreview(file.contents, delimiter, { inputComplete: !file.truncated })
       : null;
-  const network = file && !file.truncated && scientificViewer(path)?.kind === "network";
-  const networkSource = network && rendered ? file.contents : null;
-  const networkDocument = useMemo(
-    () => (networkSource === null ? null : mobileNetwork(networkSource, path, m, true)),
-    [networkSource, path, m],
-  );
+  const viewer = file && !file.truncated ? scientificViewer(path) : undefined;
+  const structureSource = viewer && rendered ? file?.contents : undefined;
+  const scientificDocument = useMemo(() => {
+    if (!viewer || structureSource === undefined) return null;
+    return viewer.kind === "network"
+      ? mobileNetwork(structureSource, path, m, true)
+      : structureDocument(path, structureSource, m, structureScript, true);
+  }, [viewer, structureSource, path, m]);
   const hasRenderedView =
-    network ||
+    viewer !== undefined ||
     props.kind === "markdown" ||
     props.kind === "svg" ||
     props.kind === "html" ||
@@ -509,8 +513,8 @@ function TextFile(props: FileProps & { readonly kind: TextView; readonly line?: 
     }
     if (previewsHtml) return <HtmlFilePreview url={htmlUrl} />;
     if (file === null) return <ListMessage icon="ellipsis" title={m(msg("Loading file..."))} />;
-    if (networkDocument) {
-      const doc = networkDocument;
+    if (scientificDocument) {
+      const doc = scientificDocument;
       if ("error" in doc)
         return (
           <ListMessage

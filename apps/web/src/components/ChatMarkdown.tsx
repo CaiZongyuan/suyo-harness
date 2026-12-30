@@ -7,6 +7,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { clientHostEnvironmentAtom } from "../state/clientHostEnvironment";
 import { buildFileLinkParentSuffixByPath, fileLinkLabel } from "@t3tools/shared/fileLinks";
+import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
 import {
   isMarkdownFileLinkLabel,
   shouldRenderMarkdownImageAsFileLink,
@@ -256,7 +257,7 @@ import {
   threadPanelRoot,
 } from "./chat/ChatMarkdownMedia";
 import { MarkdownExternalLinkContent } from "./chat/MarkdownExternalLink";
-import { MarkdownFileLink } from "./chat/MarkdownFileLink";
+import { MarkdownFileLink, StandaloneFileLink } from "./chat/MarkdownFileLink";
 import { canUseMarkdownFileShellActions } from "./chat/MarkdownFileLink.logic";
 import { markdownFileChips, type MarkdownLinkBase } from "./chat/markdownFileChips";
 import { handleMarkdownFragmentClick } from "./chat/markdownFragments";
@@ -1206,6 +1207,7 @@ function useChatMarkdownState(
     fileLinkMeta: MarkdownFileLinkMeta,
     panelPath: string,
     isDirectory: boolean,
+    forcePanel?: boolean,
   ) => {
     if (!threadRef) return;
     if (isDirectory) {
@@ -1214,8 +1216,11 @@ function useChatMarkdownState(
         .openFile(threadRef, resolvePanelFilePath(threadRef, panelPath, cwd));
       return;
     }
-    const openAt = (path: string) =>
-      openFileLink(threadRef, resolvePanelFilePath(threadRef, path, cwd), fileLinkMeta.line);
+    const openAt = (path: string) => {
+      const target = resolvePanelFilePath(threadRef, path, cwd);
+      if (forcePanel) useRightPanelStore.getState().openFile(threadRef, target, fileLinkMeta.line);
+      else openFileLink(threadRef, target, fileLinkMeta.line);
+    };
     if (
       fileLinkMeta.workspaceLookupPath === null ||
       !cwd ||
@@ -1332,7 +1337,9 @@ function useChatMarkdownState(
         resolveCopyPaths={async () =>
           markdownFileCopyPaths(fileLinkMeta, await resolveHostPath(), cwd)
         }
-        onOpenInPanel={(path, isDirectory) => openFileInPanel(fileLinkMeta, path, isDirectory)}
+        onOpenInPanel={(path, isDirectory, forcePanel) =>
+          openFileInPanel(fileLinkMeta, path, isDirectory, forcePanel)
+        }
         resolveOpenInDiff={() => resolveOpenInDiff(fileLinkMeta)}
         onOpenMedia={
           threadRef && canPreviewMedia
@@ -1529,11 +1536,13 @@ const CHAT_MARKDOWN_COMPONENTS = {
     }
     return <div {...props}>{children}</div>;
   },
-  p: function MarkdownParagraph({ node: _node, children, ...props }) {
+  p: function MarkdownParagraph({ node, children, ...props }) {
     const { skills, threadRef, environmentId } = use(ChatMarkdownRendererContext);
+    const standalone = node && structureParagraph(node);
+    const content = renderSkillInlineMarkdownChildren(children, skills, threadRef, environmentId);
     return (
       <p {...props}>
-        {renderSkillInlineMarkdownChildren(children, skills, threadRef, environmentId)}
+        {standalone ? <StandaloneFileLink value>{content}</StandaloneFileLink> : content}
       </p>
     );
   },
@@ -2473,6 +2482,13 @@ function markdownRenderer(markdown: MarkdownParseOptions) {
 
 type ChatMarkdownComponentState = ReturnType<typeof useChatMarkdownState>["componentState"];
 
+function structureParagraph(node: HastElement) {
+  const only = node.children.length === 1 ? node.children[0] : undefined;
+  if (only?.type !== "element") return false;
+  if (only.tagName === "a") return Boolean(scientificViewer(String(only.properties.href ?? "")));
+  return only.tagName === "code" && Boolean(scientificViewer(hastPlainTextDeep(only).trim()));
+}
+
 // Paragraphs and list items turn skill and model mentions in their text into chips, except in
 // code and links, as SkillInlineText does.
 function hastTextHasChip(node: HastElement, skills: ReadonlyArray<ProviderMentionSkill>): boolean {
@@ -2544,6 +2560,7 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
           );
         }
         case "p":
+          return structureParagraph(node) || hastTextHasChip(node, skills);
         case "li":
           return hastTextHasChip(node, skills);
         default:

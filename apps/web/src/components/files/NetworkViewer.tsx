@@ -7,7 +7,7 @@ import {
   type Network,
   type NetworkItem,
   type NetworkPoint,
-  type scientificViewer,
+  parseNetwork,
 } from "@t3tools/client-runtime/scientific-viewers";
 import cytoscape, { type Core } from "cytoscape";
 import { useGT, useMessages } from "gt-react";
@@ -441,18 +441,10 @@ function NetworkCanvas({
   );
 }
 
-export default function NetworkViewer({
-  contents,
-  path,
-  viewer,
-}: {
-  contents: string;
-  path: string;
-  viewer: NonNullable<ReturnType<typeof scientificViewer>>;
-}) {
+export default function NetworkViewer({ contents, path }: { contents: string; path: string }) {
   const scope = use(PreviewPositionKey);
   const m = useMessages();
-  const result = viewer.parse(contents);
+  const result = parseNetwork(contents);
   if ("error" in result)
     return (
       <p role="alert" className="p-5 text-sm text-muted-foreground">

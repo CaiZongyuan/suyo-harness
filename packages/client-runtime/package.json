@@ -227,6 +227,7 @@
     "./state/suyo-research": "./src/state/suyoResearch.ts",
     "./mobile-network": "./src/mobileNetwork.ts",
     "./scientific-viewers": "./src/scientificViewers.ts",
+    "./structure-preview": "./src/structurePreview.ts",
     "./state/context-window": "./src/state/contextWindow.ts",
     "./state/thread-subagents": "./src/state/threadSubagents.ts",
     "./state/thread-undo": "./src/state/threadUndo.ts",
@@ -313,6 +314,7 @@
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts"
   },
   "dependencies": {
+    "3dmol": "2.5.3",
     "@pierre/diffs": "catalog:",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/issue-tracker-linear": "workspace:*",
@@ -350,6 +352,7 @@
     "gt-i18n": "12.0.0",
     "jszip": "3.10.1",
     "lucide": "0.564.0",
+    "openchemlib": "9.26.0",
     "three": "0.180.0",
     "unbash": "^5.0.0"
   },

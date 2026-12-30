@@ -15,6 +15,11 @@ const nitroTsconfig = NodePath.join(nitroRoot, "tsconfig.json");
 
 const targets = [
   {
+    entry: NodePath.resolve(nitroRoot, "../../packages/client-runtime/src/structure.browser.ts"),
+    name: "SuyoStructure",
+    destination: NodePath.join(nitroRoot, "src/features/files/structure.generated.ts"),
+  },
+  {
     entry: NodePath.resolve(nitroRoot, "../mobile/src/features/browser/preview-stream.browser.ts"),
     name: "T3PreviewStream",
     destination: NodePath.join(nitroRoot, "src/features/browser/previewStream.generated.ts"),

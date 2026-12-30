@@ -855,6 +855,18 @@ describe("source file scroll", () => {
 });
 
 describe("scientific file preview", () => {
+  it("opens chemical records in an isolated frame and keeps source access available", async () => {
+    using _settings = setup();
+    await using screen = await render(markdownPreview(false, "CCO Ethanol", "example.smi"));
+    const frame = () => document.querySelector('iframe[title="Compound"]');
+    await vi.waitFor(() => expect(frame()?.getAttribute("sandbox")).toBe("allow-scripts"), {
+      timeout: 12000,
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Show source" }));
+    await vi.waitFor(() => expect(frame()).toBeNull());
+    await expect.element(screen.getByRole("button", { name: "Show preview" })).toBeInTheDocument();
+  });
+
   it("restores selection for the same file and clears it after a revision or thread change", async () => {
     using _settings = setup();
     const path = "papers.cyjs";

@@ -3,7 +3,12 @@ import { fileContentRevision } from "@t3tools/shared/fileContentRevision";
 import { msg, type M } from "gt-i18n";
 
 // Keep file recognition independent of renderer bundles and of the preview browser.
-const viewers = [{ kind: "network", extensions: ["cyjs"], parse: parseNetwork }] as const;
+const viewers = [
+  { kind: "compound", extensions: ["smi", "smiles", "mol", "sdf"] },
+  { kind: "protein", extensions: ["pdb", "ent"] },
+  { kind: "genome", extensions: ["bed", "gff", "gff3", "gb", "gbk", "genbank"] },
+  { kind: "network", extensions: ["cyjs"] },
+] as const;
 export type ScientificViewerKind = (typeof viewers)[number]["kind"];
 export function scientificViewer(path: string | null) {
   if (!path) return undefined;
@@ -250,7 +255,7 @@ export function networkPositions(nodes: readonly NetworkNode[]) {
   return positions;
 }
 
-function quoteValue(value: string) {
+export function quoteValue(value: string) {
   // Keep file-defined markup and line breaks inside the single inline quotation.
   return JSON.stringify(value)
     .slice(1, -1)

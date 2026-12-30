@@ -1,4 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { scientificViewer } from "@t3tools/client-runtime/scientific-viewers";
+import { structureLabels } from "@t3tools/client-runtime/structure-preview";
 import { useNativeFileDrag } from "../../useNativeFileDrag";
 import { useFileMetadata } from "../../hooks/useFileMetadata";
 import { useAssetUrlState } from "../../assets/assetUrls";
@@ -11,9 +13,16 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
-import { memo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import {
+  createContext,
+  memo,
+  use,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 import { useGT, useMessages } from "gt-react";
-import { FolderIcon } from "lucide-react";
+import { DnaIcon, FolderIcon, HexagonIcon, OrbitIcon, PanelRightOpenIcon } from "lucide-react";
 
 import { contextMenuSourceOf, openContextMenuFromKeyboard } from "../../contextMenuSource";
 import { readLocalApi } from "../../localApi";
@@ -51,7 +60,7 @@ interface MarkdownFileLinkProps {
   theme: "light" | "dark";
   threadRef?: ScopedThreadRef | undefined;
   onOpen?: (() => Promise<AtomCommandResult<unknown, unknown>>) | undefined;
-  onOpenInPanel: (panelPath: string, isDirectory: boolean) => void;
+  onOpenInPanel: (panelPath: string, isDirectory: boolean, forcePanel?: boolean) => void;
   /** Opens the file in the thread's diff, or null when no turn changed it. */
   resolveOpenInDiff?: (() => (() => void) | null) | undefined;
   resolveDragPath: () => Promise<string>;
@@ -68,6 +77,7 @@ interface MarkdownFileLinkProps {
 }
 
 const MARKDOWN_FILE_LINK_CLASS_NAME = "chat-markdown-file-link";
+export const StandaloneFileLink = createContext(false);
 
 export const MarkdownFileLink = memo(function MarkdownFileLink({
   environmentId,
@@ -100,6 +110,11 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
   const gt = useGT();
   const nativeDrag = useNativeFileDrag(environmentId, resolveDragPath);
   const isDirectory = useFileMetadata(environmentId, iconPath)?.kind === "directory";
+  const kind =
+    use(StandaloneFileLink) && !isDirectory && panelPath && threadRef
+      ? scientificViewer(iconPath)?.kind
+      : undefined;
+  const structure = kind && kind !== "network" ? kind : undefined;
   const handleOpenInEditor = () => {
     if (!onOpen) {
       return;
@@ -376,6 +391,10 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       handleOpenInBrowser();
       return;
     }
+    if (structure && panelPath) {
+      onOpenInPanel(panelPath, false, true);
+      return;
+    }
     handleOpenInFilePreview();
   };
   const preventMiddleClick = (event: ReactMouseEvent<HTMLElement>) => {
@@ -441,25 +460,57 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       />
     </ContextChip>
   );
-  const trigger =
-    children === undefined ? (
-      chip
-    ) : (
-      // Draggable links stop Chromium's triple-click line selection unless text stays selectable.
-      <a
-        {...nativeDrag}
-        href={href}
-        className="select-text"
-        aria-haspopup={hasPrimaryAction ? undefined : "menu"}
-        data-markdown-copy={copyMarkdown}
-        onClick={hasPrimaryAction ? handlePrimaryClick : handleContextMenu}
-        onAuxClick={preventMiddleClick}
-        onContextMenu={handleContextMenu}
-        onKeyDown={openContextMenuFromKeyboard}
-      >
-        <MarkdownLinkContext value>{children}</MarkdownLinkContext>
-      </a>
-    );
+  const trigger = structure ? (
+    <a
+      {...nativeDrag}
+      href={href}
+      data-structure-file={structure}
+      data-markdown-copy={copyMarkdown}
+      data-spoken-file={spoken ? "" : undefined}
+      className="chat-markdown-file-link inline-flex! w-full max-w-sm items-center gap-3 rounded-xl border bg-card px-3 py-2 align-middle text-foreground hover:bg-accent"
+      onClick={handlePrimaryClick}
+      onAuxClick={preventMiddleClick}
+      onContextMenu={handleContextMenu}
+      onKeyDown={openContextMenuFromKeyboard}
+    >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        {structure === "compound" ? (
+          <HexagonIcon className="size-5" />
+        ) : structure === "protein" ? (
+          <OrbitIcon className="size-5" />
+        ) : (
+          <DnaIcon className="size-5" />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start leading-snug">
+        <span className="truncate text-sm font-medium" dir="auto">
+          {children ?? label}
+        </span>
+        <span className="text-xs text-muted-foreground">{m(structureLabels[structure])}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+        <span className="sr-only">{gt`Open in panel`}</span>
+        <PanelRightOpenIcon className="size-4" />
+      </span>
+    </a>
+  ) : children === undefined ? (
+    chip
+  ) : (
+    // Draggable links stop Chromium's triple-click line selection unless text stays selectable.
+    <a
+      {...nativeDrag}
+      href={href}
+      className="select-text"
+      aria-haspopup={hasPrimaryAction ? undefined : "menu"}
+      data-markdown-copy={copyMarkdown}
+      onClick={hasPrimaryAction ? handlePrimaryClick : handleContextMenu}
+      onAuxClick={preventMiddleClick}
+      onContextMenu={handleContextMenu}
+      onKeyDown={openContextMenuFromKeyboard}
+    >
+      <MarkdownLinkContext value>{children}</MarkdownLinkContext>
+    </a>
+  );
   if (sharedTooltip) return withSharedTooltip(trigger, sharedTooltip);
   return (
     <SharedTooltipTrigger
